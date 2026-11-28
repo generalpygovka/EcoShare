@@ -1,49 +1,64 @@
 # EcoShare
 
-EcoShare — вебсервіс взаємодопомоги для мешканців гуртожитків. У межах лабораторної роботи №4 реалізовано базову структуру проєкту та демонстраційний сценарій: користувач відкриває стрічку й знаходить потрібне оголошення за текстом.
+EcoShare — вебсервіс взаємодопомоги та шерингу для мешканців гуртожитків.
+
+У межах лабораторної роботи №4 реалізовано базову структуру проєкту, клієнтську та серверну частини, стрічку оголошень і пошук.
+
+У межах лабораторної роботи №5 реалізовано інтеграцію PostgreSQL із сервером NestJS через Prisma, підключення клієнта React до даних із бази та автоматичне тестування.
 
 ## Що реалізовано
 
-- **Модульний моноліт на NestJS.** Сервер працює як один застосунок із модулями Auth/Users і Listings.
-- **Auth/Users.** Клас `Resident` успадковує `Guest`. Через контракт `IAuthUsers` інші модулі отримують публічні дані користувача без електронної пошти й контактів.
-- **Listings.** Є модель `Listing` із перевіркою назви та репозиторій у пам’яті. Стрічка показує доступні й заброньовані оголошення. Пошук працює за назвою та описом незалежно від регістру.
-- **React і TypeScript.** Клієнт завантажує оголошення з API, надсилає пошуковий запит і показує стани завантаження та помилки.
-- **Prisma.** Підготовлено схему PostgreSQL, початкову міграцію та демонстраційні дані. API поки використовує сховище в пам’яті.
+- **Модульний моноліт на NestJS.** Сервер працює як один застосунок із модулями Auth/Users та Listings.
+- **Auth/Users.** Клас Resident успадковує Guest. Публічні дані користувачів отримуються з PostgreSQL через контракт IAuthUsers.
+- **Listings.** Оголошення зберігаються в PostgreSQL. Для отримання даних використовується PrismaListingRepository.
+- **Пошук.** Пошук оголошень здійснюється за назвою та описом незалежно від регістру.
+- **React і TypeScript.** Клієнт отримує оголошення через API, відображає картки, статуси, авторів та результати пошуку.
+- **Prisma.** Реалізовано схему бази даних, міграцію, демонстраційні дані та підключення до PostgreSQL.
+- **Docker Compose.** Налаштовано окремі робочу та тестову бази даних.
+- **Тестування.** Реалізовано 13 автоматичних тестів.
 
-Під час запуску сервер створює чотири демонстраційні оголошення в пам’яті. У стрічці видно два з них, оскільки приховані та закриті записи відфільтровуються. Для запуску демонстрації PostgreSQL не потрібна.
+У базі даних зберігаються чотири демонстраційні оголошення. У стрічці відображаються лише доступні та заброньовані оголошення.
+
+## Технології
+
+- React
+- TypeScript
+- Vite
+- NestJS
+- Node.js 24
+- PostgreSQL 17
+- Prisma ORM
+- Docker Compose
+- GitHub Actions
 
 ## Локальний запуск
 
-Потрібні Git і Node.js 24 з npm. Усі команди нижче запускаються з кореня репозиторію.
+Для запуску потрібні Git, Node.js 24, npm та Docker із підтримкою Docker Compose.
+
+Усі команди виконуються з кореня репозиторію.
 
 ```bash
 git clone https://github.com/generalpygovka/EcoShare.git
 cd EcoShare
 ```
 
-**Термінал 1 — сервер:**
+Створити файл .env як копію .env.example, якщо його ще немає.
 
-```bash
-npm --prefix src/server ci
-npm --prefix src/server run dev
+Для PowerShell:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-**Термінал 2 — клієнт:**
+Для Git Bash:
 
 ```bash
-npm --prefix src/client ci
-npm --prefix src/client run dev
+test -f .env || cp .env.example .env
 ```
 
-Залиш обидва процеси запущеними й відкрий [http://localhost:5173](http://localhost:5173). У стрічці мають з’явитися «Дриль Bosch» і «Книга з програмування». Введи `ДРИЛЬ` і натисни **Знайти** — залишиться одне оголошення.
+Наявний налаштований файл .env не потрібно перезаписувати.
 
-## PostgreSQL для ЛР5
-
-Початковий `compose.yaml` запускає основну PostgreSQL 17 для локальної розробки.
-Потрібен Docker із підтримкою Linux-контейнерів і Docker Compose. Порт 5432 має бути вільний.
-Поточний API ще використовує пам’ять; підключення модулів до БД виконується наступним етапом.
-
-Із кореня репозиторію:
+### Запуск PostgreSQL
 
 ```bash
 docker compose config --quiet
@@ -51,13 +66,9 @@ docker compose up -d --wait db
 docker compose ps
 ```
 
-Сервіс `db` має стати `healthy`. Адреса з ноутбука:
-`postgresql://ecoshare:ecoshare@127.0.0.1:5432/ecoshare?schema=public`.
-Дані доступу демонстраційні, БД опублікована лише на локальному інтерфейсі.
-Адреса вже наведена в `.env.example`; якщо власного `.env` ще немає, створи його як копію цього файла.
-Наявний налаштований `.env` не перезаписуй.
+Контейнер бази даних повинен мати статус healthy.
 
-Для підготовки вже доданої схеми й перевірки демонстраційних записів:
+### Підготовка бази даних
 
 ```bash
 npm --prefix src/server ci
@@ -67,63 +78,160 @@ npm --prefix src/server run db:seed
 npm --prefix src/server run db:check
 ```
 
-Зупинити контейнер можна командою `docker compose stop db`, повторно запустити —
-`docker compose up -d --wait db`. Іменований том `postgres_data` зберігає дані також після
-`docker compose down`. Параметр `--volumes` до `down` видаляє ці дані й не потрібний для звичайної зупинки.
-Повторний `db:seed` відновлює початкові значення демонстраційних записів, тому для перевірки
-збереження власних змін не запускай seed повторно.
+Команда db:seed заповнює базу демонстраційними даними. Повторний запуск відновлює початкові значення демонстраційних записів.
 
-Workflow `EcoShare PostgreSQL Compose` перевіряє конфігурацію, запуск БД, міграцію,
-seed і збереження даних після перестворення контейнера в окремому середовищі GitHub Actions.
-Тестова БД `ecoshare_test` і зміни запуску серверних тестів додаються Нікітою окремо.
+### Термінал 1 — сервер NestJS
+
+```bash
+npm --prefix src/server run dev
+```
+
+Сервер доступний за адресою:
+
+http://127.0.0.1:3000
+
+### Термінал 2 — клієнт React
+
+```bash
+npm --prefix src/client ci
+npm --prefix src/client run dev
+```
+
+Клієнт доступний за адресою:
+
+http://localhost:5173
+
+Обидва процеси повинні залишатися запущеними.
+
+## Бази даних PostgreSQL
+
+| Сервіс | База даних | Порт | Призначення |
+|---|---|---|---|
+| db | ecoshare | 5432 | Локальна розробка та робота сайту |
+| test-db | ecoshare_test | 5433 | Автоматичне тестування |
+
+Підключення налаштовується через DATABASE_URL та TEST_DATABASE_URL у файлі .env.
+
+Демонстраційні параметри підключення наведено у файлі .env.example.
+
+Тестова база ізольована від робочої, тому автоматичні тести не змінюють робочі дані.
+
+Зупинити контейнери можна командою:
+
+```bash
+docker compose stop
+```
+
+Іменований том postgres_data зберігає робочі дані після зупинки та видалення контейнера.
+
+Не потрібно використовувати docker compose down --volumes для звичайної зупинки, оскільки ця команда видаляє томи з даними.
 
 ## API
 
-Сервер доступний за адресою `http://127.0.0.1:3000`.
+| Запит | Результат |
+|---|---|
+| GET /api/health | Стан сервера та підключення до PostgreSQL |
+| GET /api/users/demo | Публічний профіль демонстраційного користувача |
+| GET /api/listings | Список доступних і заброньованих оголошень |
+| GET /api/listings?search=ДРИЛЬ | Пошук оголошень за назвою або описом |
 
-| Запит                            | Результат                                                |
-| -------------------------------- | -------------------------------------------------------- |
-| `GET /api/health`                | Стан сервера та назва проєкту.                           |
-| `GET /api/users/demo`            | Публічний профіль демонстраційного мешканця.             |
-| `GET /api/listings`              | Оголошення, доступні для перегляду у стрічці.            |
-| `GET /api/listings?search=ДРИЛЬ` | Оголошення, назва або опис яких містять пошуковий текст. |
+Приватні дані користувачів не передаються у публічних відповідях API.
+
+## Демонстраційні дані
+
+| Оголошення | Статус | Відображення у стрічці |
+|---|---|---|
+| Дриль Bosch | available | Так |
+| Книга з програмування | reserved | Так |
+| Приховане оголошення | hidden | Ні |
+| Закрите оголошення | closed | Ні |
 
 ## Тести та CI
 
-Після встановлення залежностей запусти:
+Для запуску автоматичних тестів необхідно налаштувати TEST_DATABASE_URL у файлі .env та запустити тестову базу:
 
 ```bash
+docker compose up -d --wait test-db
 npm --prefix src/server test
+```
+
+Результат локальної перевірки:
+
+- Усього тестів: 13.
+- Успішно пройдено: 13.
+- Помилок: 0.
+- Пропущених тестів: 0.
+
+Реалізовано 4 доменні тести та 9 API й інтеграційних перевірок.
+
+Для окремого запуску доменних тестів:
+
+```bash
+npm --prefix src/server run db:generate
+npm --prefix src/server run test:unit
+```
+
+Перевірка збірки клієнтської частини:
+
+```bash
 npm --prefix src/client run build
 ```
 
-Серверна команда збирає проєкт і запускає **10 автоматичних тестів**: 4 доменні та 6 API-тестів. Вони перевіряють наслідування, валідацію назви, роботу з репозиторієм, фільтрацію, пошук і склад публічних відповідей. Сценарії та результати описано в [плані перевірок](docs/test-plan.md).
-
-Щоб окремо перевірити схему Prisma, створи `.env` як копію `.env.example`, якщо `.env` ще немає, і виконай:
+Перевірка схеми Prisma:
 
 ```bash
 npm --prefix src/server run db:validate
 ```
 
-[GitHub Actions](https://github.com/generalpygovka/EcoShare/actions) запускає серверні тести, збирає React і перевіряє схему Prisma після push та для pull request.
+GitHub Actions забезпечує автоматичне тестування серверної частини, збірку React та перевірку схеми Prisma.
+
+Окремий workflow EcoShare PostgreSQL Compose перевіряє конфігурацію Docker, міграції, демонстраційні дані та збереження робочих даних.
+
+[GitHub Actions](https://github.com/generalpygovka/EcoShare/actions)
 
 ## Структура репозиторію
 
-| Шлях                     | Вміст                                                                       |
-| ------------------------ | --------------------------------------------------------------------------- |
-| `src/server/`            | Сервер NestJS: Auth/Users, Listings і HTTP API.                             |
-| `src/client/`            | Клієнт React: стрічка, пошук і запити до API.                               |
-| `src/server/prisma/`     | Початкова схема бази даних.                                                 |
-| `tests/`                 | Доменні та API-тести.                                                       |
-| `docs/`                  | [Архітектура](docs/architecture.md) та [план перевірок](docs/test-plan.md). |
+| Шлях | Вміст |
+|---|---|
+| src/server/ | Сервер NestJS |
+| src/server/src/prisma/ | Підключення Prisma до NestJS |
+| src/server/prisma/ | Схема БД, міграції та демонстраційні дані |
+| src/client/ | Клієнт React |
+| tests/ | Доменні та інтеграційні тести |
+| docs/ | Документація |
+| compose.yaml | Конфігурація Docker Compose |
+| .github/workflows/ | Автоматичні перевірки CI |
+
+## Документація
+
+- [Архітектура системи](docs/architecture.md)
+- [План перевірок](docs/test-plan.md)
+- [Результати перевірки лабораторної роботи №5](docs/lab5-verification.md)
 
 ## Команда
 
-| Учасник           | Внесок |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Журавльов Олексій | Початкова структура проєкту, [схема Prisma](https://github.com/generalpygovka/EcoShare/pull/4), [модуль Listings](https://github.com/generalpygovka/EcoShare/pull/7). |
-| Індевич Олег      | [Каркас NestJS](https://github.com/generalpygovka/EcoShare/pull/5), [Auth/Users](https://github.com/generalpygovka/EcoShare/pull/6), [GitHub Actions](https://github.com/generalpygovka/EcoShare/pull/10). |
-| Полєшко Поліна    | [Інтерфейс React](https://github.com/generalpygovka/EcoShare/pull/3) та [підключення до API](https://github.com/generalpygovka/EcoShare/pull/9). |
-| Ільницький Нікіта | [Демонстраційні дані й тести](https://github.com/generalpygovka/EcoShare/pull/8), [план і результати перевірок](https://github.com/generalpygovka/EcoShare/pull/11). |
+| Учасник | Внесок |
+|---|---|
+| Журавльов Олексій | Початкова структура проєкту, схема Prisma, модуль Listings, підключення оголошень до PostgreSQL |
+| Індевич Олег | Каркас NestJS, Auth/Users, GitHub Actions, підключення Prisma та профілів до PostgreSQL |
+| Полєшко Поліна | Інтерфейс React, підключення до API, перевірка інтеграції React із PostgreSQL, оновлення документації |
+| Ільницький Нікіта | Демонстраційні дані, тестове середовище, доменні та інтеграційні тести |
 
-Зміни розробляються в окремих гілках і проходять перевірку через Pull Request перед об’єднанням у `main`.
+### Основні Pull Requests
+
+- [PR №3 — інтерфейс React](https://github.com/generalpygovka/EcoShare/pull/3)
+- [PR №4 — схема Prisma](https://github.com/generalpygovka/EcoShare/pull/4)
+- [PR №5 — каркас NestJS](https://github.com/generalpygovka/EcoShare/pull/5)
+- [PR №6 — Auth/Users](https://github.com/generalpygovka/EcoShare/pull/6)
+- [PR №7 — модуль Listings](https://github.com/generalpygovka/EcoShare/pull/7)
+- [PR №8 — демонстраційні дані та тести](https://github.com/generalpygovka/EcoShare/pull/8)
+- [PR №9 — підключення React до API](https://github.com/generalpygovka/EcoShare/pull/9)
+- [PR №10 — GitHub Actions](https://github.com/generalpygovka/EcoShare/pull/10)
+- [PR №11 — план і результати перевірок](https://github.com/generalpygovka/EcoShare/pull/11)
+- [PR №19 — репозиторій PostgreSQL](https://github.com/generalpygovka/EcoShare/pull/19)
+- [PR №20 — тестова база даних](https://github.com/generalpygovka/EcoShare/pull/20)
+- [PR №21 — Prisma та профілі користувачів](https://github.com/generalpygovka/EcoShare/pull/21)
+- [PR №22 — підключення стрічки до PostgreSQL](https://github.com/generalpygovka/EcoShare/pull/22)
+- [PR №23 — інтеграційні тести](https://github.com/generalpygovka/EcoShare/pull/23)
+
+Зміни розробляються в окремих гілках та проходять перевірку через Pull Request перед об'єднанням у main.
