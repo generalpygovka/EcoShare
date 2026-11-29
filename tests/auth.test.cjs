@@ -92,6 +92,10 @@ test('Registration validates input and stores an inactive resident', async () =>
 
         for (const invalid of [
             { ...details, email: 'invalid-email' },
+            { ...details, email: email.replace('@edu.kpi.ua', '@gmail.com') },
+            { ...details, email: email.replace('@edu.kpi.ua', '@evil-kpi.ua') },
+            { ...details, email: email.replace('@edu.kpi.ua', '@kpi.ua.attacker.test') },
+            { ...details, email: email.replace('@edu.kpi.ua', '@edu.kpi.ua.attacker.test') },
             { ...details, role: 'admin' },
             { ...details, buildingId: 'not-found' },
             { ...details, password: '🔒'.repeat(19) },
@@ -133,6 +137,12 @@ test('Activation, login, editing own profile and logout', async () => {
             (await call('auth/register', 'POST', details)).status,
             201
         );
+
+        for (const invalidCode of ['123', '12345', '12345678', 1234]) {
+            const response = await call('auth/activate', 'POST', { ...code, code: invalidCode });
+            assert.equal(response.status, 400);
+        }
+        assert.equal((await db.user.findUniqueOrThrow({ where: { email: credentials.email } })).activationAttempts, 0);
 
         assert.equal(
             (await call('auth/login', 'POST', credentials)).status,

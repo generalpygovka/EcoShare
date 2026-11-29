@@ -41,6 +41,18 @@ export class AuthService {
 
   constructor(private readonly prisma: PrismaService, private readonly jwt: JwtService) {}
 
+  async buildings() {
+    const buildings = await this.prisma.building.findMany({
+      select: { id: true, name: true, dormitory: { select: { name: true } } },
+      orderBy: [{ dormitory: { name: 'asc' } }, { name: 'asc' }, { id: 'asc' }],
+    });
+    return buildings.map((building) => ({
+      id: building.id,
+      name: building.name,
+      dormitory: building.dormitory.name,
+    }));
+  }
+
   async register(input: ReturnType<typeof registrationInput>) {
     const code = trainingActivationCode();
     await this.requireBuilding(input.buildingId);

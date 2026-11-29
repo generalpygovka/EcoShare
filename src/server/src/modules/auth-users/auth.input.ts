@@ -23,6 +23,16 @@ function email(value: unknown): string {
   return result;
 }
 
+function universityEmail(value: unknown): string {
+  const result = email(value);
+  const domain = result.slice(result.lastIndexOf('@') + 1);
+  // Match DNS labels, not substrings: accept kpi.ua and its subdomains only.
+  if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*kpi\.ua$/.test(domain)) {
+    throw new BadRequestException('Реєстрація доступна лише для пошти kpi.ua або його піддоменів, наприклад edu.kpi.ua');
+  }
+  return result;
+}
+
 function password(value: unknown): string {
   if (typeof value !== 'string' || value.length < 8 || Buffer.byteLength(value, 'utf8') > 72) {
     throw new BadRequestException('Пароль: від 8 символів і не більше 72 байтів UTF-8');
@@ -38,7 +48,7 @@ function contact(value: unknown): string | null {
 export function registrationInput(body: unknown) {
   const data = object(body, ['email', 'password', 'displayName', 'buildingId', 'contact']);
   return {
-    email: email(data.email),
+    email: universityEmail(data.email),
     password: password(data.password),
     displayName: text(data.displayName, 'displayName', 100),
     buildingId: text(data.buildingId, 'buildingId', 100),
@@ -57,8 +67,8 @@ export function emailInput(body: unknown) {
 
 export function activationInput(body: unknown) {
   const data = object(body, ['email', 'code']);
-  if (typeof data.code !== 'string' || !/^\d{4,8}$/.test(data.code)) {
-    throw new BadRequestException('Код має містити від 4 до 8 цифр');
+  if (typeof data.code !== 'string' || !/^\d{4}$/.test(data.code)) {
+    throw new BadRequestException('Код має містити рівно 4 цифри');
   }
   return { email: email(data.email), code: data.code };
 }
