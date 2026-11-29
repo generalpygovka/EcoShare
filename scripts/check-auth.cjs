@@ -21,6 +21,7 @@ const { JwtService } = require(path.join(server, 'node_modules/@nestjs/jwt'));
 const db = new PrismaClient();
 const marker = randomUUID();
 const emails = [`auth-${marker}@example.test`, `locked-${marker}@example.test`];
+const fixtureBuildingId = `auth-building-${marker}`;
 const password = 'EcoShareCheck123!';
 let app;
 let base;
@@ -40,10 +41,26 @@ async function request(method, route, body, status, token) {
 }
 
 async function main() {
+  await db.building.create({
+    data: { id: fixtureBuildingId, name: 'Тестовий корпус ' + marker, dormitoryId: 'dorm-1' },
+  });
   app = await createApp();
   await app.listen(0, '127.0.0.1');
   base = await app.getUrl();
-  const registration = { email: emails[0], password, displayName: 'Перевірка API', buildingId: 'building-1' };
+  const buildings = await request('GET', '/auth/buildings', undefined, 200);
+  const expectedBuildings = (await db.building.findMany({
+    select: { id: true, name: true, dormitory: { select: { name: true } } },
+    orderBy: [{ dormitory: { name: 'asc' } }, { name: 'asc' }, { id: 'asc' }],
+  })).map(({ id, name, dormitory }) => ({ id, name, dormitory: dormitory.name }));
+  assert.deepEqual(buildings, expectedBuildings);
+  assert.ok(buildings.length > 0, 'Seeded buildings must be available before registration');
+  const selectedBuilding = buildings.find((building) => building.id === fixtureBuildingId);
+  assert.ok(selectedBuilding, 'A new PostgreSQL building must appear without a hardcoded client list');
+  for (const building of buildings) {
+    assert.deepEqual(Object.keys(building).sort(), ['dormitory', 'id', 'name']);
+  }
+  console.log('PASS public buildings endpoint returns the PostgreSQL directory without authentication');
+  const registration = { email: emails[0], password, displayName: 'Перевірка API', buildingId: selectedBuilding.id };
   await request('GET', '/users/me', undefined, 401);
   await request('POST', '/auth/logout', {}, 401);
   await request('POST', '/auth/register', { ...registration, role: 'admin' }, 400);
@@ -162,6 +179,7 @@ main().catch((error) => { console.error(error); process.exitCode = 1; }).finally
   } finally {
     try {
       await db.user.deleteMany({ where: { email: { in: emails } } });
+      await db.building.deleteMany({ where: { id: fixtureBuildingId } });
     } finally {
       await db.$disconnect();
     }
