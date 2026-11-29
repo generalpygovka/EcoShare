@@ -59,9 +59,12 @@ run(['node_modules/prisma/build/index.js', 'migrate', 'deploy']);
 
 run(['prisma/seed.cjs']);
 
+
 run([
     '--test',
     '--test-concurrency=1',
     path.join(__dirname, 'domain.test.cjs'),
     path.join(__dirname, 'api.test.cjs'),
+    path.join(__dirname, 'auth.test.cjs'),
 ]);
+
