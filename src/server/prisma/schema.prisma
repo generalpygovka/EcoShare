@@ -61,6 +61,12 @@ model User {
   buildingId           String
   building             Building @relation(fields: [buildingId], references: [id], onDelete: Restrict)
   listings             Listing[]
+  activationCodeHash   String?
+  activationExpiresAt  DateTime?
+  activationAttempts   Int           @default(0)
+  failedLoginAttempts  Int           @default(0)
+  loginLockedUntil     DateTime?
+  sessions             AuthSession[]
 
   @@index([buildingId])
 }
@@ -99,4 +105,14 @@ model ListingPhoto {
   listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@index([listingId])
+}
+
+model AuthSession {
+  id        String   @id @default(uuid())
+  userId    String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
 }
