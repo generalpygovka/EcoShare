@@ -36,24 +36,40 @@ export function App() {
   return (
     <div className="container">
       <h1>EcoShare</h1>
-      <p className="subtitle">Сервіс взаємодопомоги та шерингу для мешканців гуртожитків</p>
-      
+
+      <p className="subtitle">
+        Сервіс взаємодопомоги та шерингу для мешканців гуртожитків
+      </p>
+
       <form onSubmit={handleSearch} className="search-form">
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Пошук оголошень..."
+          aria-label="Пошук оголошень"
           className="search-input"
         />
-        <button type="submit" className="search-btn">Знайти</button>
+
+        <button type="submit" className="search-btn">
+          Знайти
+        </button>
       </form>
 
-      <small className="notice">Джерело: тестові дані клієнта (NestJS API)</small>
+      {!loading && !error && (
+        <small className="notice">
+          Джерело: PostgreSQL (NestJS API)
+        </small>
+      )}
 
-      {loading && <p className="status-message">Завантаження...</p>}
-      {error && <p className="error-message">Помилка: {error}</p>}
-      
+      {loading && (
+        <p className="status-message">Завантаження...</p>
+      )}
+
+      {error && (
+        <p className="error-message">Помилка: {error}</p>
+      )}
+
       {!loading && !error && <ListingFeed items={items} />}
     </div>
   );
