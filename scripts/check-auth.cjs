@@ -1,0 +1,169 @@
+// Reproducible developer smoke check for stage 6.3; the team's auth test suite is stage 6.4.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { randomBytes, randomUUID } = require('node:crypto');
+
+const target = new URL(process.env.TEST_DATABASE_URL || 'invalid:');
+assert.ok(['postgresql:', 'postgres:'].includes(target.protocol));
+assert.equal(target.hostname, '127.0.0.1');
+assert.equal(target.port, '5433');
+assert.equal(target.pathname, '/ecoshare_test', 'This check may only use the isolated test database');
+process.env.DATABASE_URL = target.href;
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = randomBytes(32).toString('hex');
+process.env.AUTH_ACTIVATION_CODE = '1234';
+
+const server = path.resolve(__dirname, '../src/server');
+const { createApp } = require(path.join(server, 'dist/create-app.js'));
+const { PrismaClient } = require(path.join(server, 'node_modules/@prisma/client'));
+const { compare } = require(path.join(server, 'node_modules/bcryptjs'));
+const { JwtService } = require(path.join(server, 'node_modules/@nestjs/jwt'));
+const db = new PrismaClient();
+const marker = randomUUID();
+const emails = [`auth-${marker}@example.test`, `locked-${marker}@example.test`];
+const password = 'EcoShareCheck123!';
+let app;
+let base;
+
+async function request(method, route, body, status, token) {
+  const response = await fetch(base + '/api' + route, {
+    method,
+    headers: {
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const data = await response.json();
+  assert.equal(response.status, status, `${method} ${route}: ${JSON.stringify(data.message ?? '')}`);
+  return data;
+}
+
+async function main() {
+  app = await createApp();
+  await app.listen(0, '127.0.0.1');
+  base = await app.getUrl();
+  const registration = { email: emails[0], password, displayName: 'Перевірка API', buildingId: 'building-1' };
+  await request('GET', '/users/me', undefined, 401);
+  await request('POST', '/auth/logout', {}, 401);
+  await request('POST', '/auth/register', { ...registration, role: 'admin' }, 400);
+  await request('POST', '/auth/register', { ...registration, buildingId: 'missing' }, 400);
+  await request('POST', '/auth/register', { ...registration, password: 'я'.repeat(37) }, 400);
+  await request('POST', '/auth/register', { ...registration, email: ' ' + emails[0].toUpperCase() + ' ' }, 201);
+  await request('POST', '/auth/register', registration, 409);
+  let user = await db.user.findUniqueOrThrow({ where: { email: emails[0] } });
+  assert.equal(user.active, false);
+  assert.equal(user.role, 'resident');
+  assert.notEqual(user.passwordHash, password);
+  assert.ok(await compare(password, user.passwordHash));
+  assert.ok(await compare('1234', user.activationCodeHash));
+  await request('POST', '/auth/login', { email: emails[0], password }, 403);
+  await request('POST', '/auth/activate', { email: emails[0], code: '9999' }, 400);
+  user = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+  assert.equal(user.activationAttempts, 1);
+  await request('POST', '/auth/activate', { email: emails[0], code: '1234' }, 200);
+  user = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+  assert.equal(user.activationCodeHash, null);
+  assert.equal(user.active, true);
+  console.log('PASS registration, normalization, validation, hashing and activation');
+
+  const login = await request('POST', '/auth/login', { email: emails[0], password }, 200);
+  assert.equal(login.tokenType, 'Bearer');
+  assert.equal(login.expiresIn, 3600);
+  assert.equal(typeof login.accessToken, 'string');
+  assert.equal(login.user.email, emails[0]);
+  for (const field of ['passwordHash', 'activationCodeHash', 'activationAttempts', 'sessions']) {
+    assert.equal(field in login.user, false, field);
+  }
+  const token = login.accessToken;
+  assert.equal((await request('GET', '/users/me', undefined, 200, token)).id, user.id);
+  const updated = await request('PATCH', '/users/me', {
+    displayName: 'Оновлений профіль', buildingId: 'building-2', contact: '@smoke', notificationsEnabled: false,
+  }, 200, token);
+  assert.equal(updated.displayName, 'Оновлений профіль');
+  assert.equal(updated.dormitory, 'Гуртожиток №2');
+  assert.equal(updated.notificationsEnabled, false);
+  assert.equal((await request('PATCH', '/users/me', { contact: null }, 200, token)).contact, null);
+  await request('PATCH', '/users/me', { role: 'admin' }, 400, token);
+  await request('PATCH', '/users/me', { id: 'resident-demo' }, 400, token);
+  await request('PATCH', '/users/me', {}, 400, token);
+  await request('PATCH', '/users/me', { notificationsEnabled: 'false' }, 400, token);
+  console.log('PASS login, protected profile, updates and rejection of privilege/ownership changes');
+
+  const jwt = new JwtService({ secret: process.env.JWT_SECRET });
+  const claims = jwt.decode(token);
+  const signatureParts = token.split('.');
+  signatureParts[2] = (signatureParts[2][0] === 'a' ? 'b' : 'a') + signatureParts[2].slice(1);
+  await request('GET', '/users/me', undefined, 401, signatureParts.join('.'));
+  await request('GET', '/users/me', undefined, 401, jwt.sign({ sub: user.id, jti: claims.jti }, {
+    issuer: 'EcoShare', audience: 'EcoShare', expiresIn: -1,
+  }));
+  await request('GET', '/users/me', undefined, 401, jwt.sign({ sub: user.id, jti: claims.jti }, {
+    issuer: 'EcoShare', audience: 'wrong-audience', expiresIn: 3600,
+  }));
+  await request('GET', '/users/me', undefined, 401, jwt.sign({ sub: user.id, jti: claims.jti }, {
+    issuer: 'EcoShare', audience: 'EcoShare', algorithm: 'HS384', expiresIn: 3600,
+  }));
+  await request('GET', '/users/me', undefined, 401, jwt.sign({ sub: user.id, jti: claims.jti }, {
+    issuer: 'EcoShare', audience: 'EcoShare', noTimestamp: true,
+  }));
+  await db.authSession.update({ where: { id: claims.jti }, data: { expiresAt: new Date(0) } });
+  await request('GET', '/users/me', undefined, 401, token);
+  await db.authSession.update({ where: { id: claims.jti }, data: { expiresAt: new Date(Date.now() + 60_000) } });
+  await db.user.update({ where: { id: user.id }, data: { active: false } });
+  await request('GET', '/users/me', undefined, 401, token);
+  await db.user.update({ where: { id: user.id }, data: { active: true, blockedUntil: new Date(Date.now() + 60_000) } });
+  await request('GET', '/users/me', undefined, 403, token);
+  await request('POST', '/auth/login', { email: emails[0], password }, 403);
+  await db.user.update({ where: { id: user.id }, data: { blockedUntil: null } });
+  const second = await request('POST', '/auth/login', { email: emails[0], password }, 200);
+  await request('POST', '/auth/logout', {}, 200, token);
+  assert.equal(await db.authSession.findUnique({ where: { id: claims.jti } }), null);
+  await request('GET', '/users/me', undefined, 401, token);
+  await request('GET', '/users/me', undefined, 200, second.accessToken);
+  console.log('PASS JWT signature/expiry/audience/algorithm, session expiry, account status and logout revocation');
+
+  for (let i = 0; i < 5; i++) {
+    await request('POST', '/auth/login', { email: emails[0], password: 'WrongPassword123!' }, 401);
+  }
+  await request('POST', '/auth/login', { email: emails[0], password }, 429);
+  user = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+  assert.equal(user.failedLoginAttempts, 5);
+  assert.ok(user.loginLockedUntil > new Date());
+  await db.user.update({ where: { id: user.id }, data: { loginLockedUntil: new Date(0) } });
+  await request('POST', '/auth/login', { email: emails[0], password }, 200);
+  assert.equal((await db.user.findUniqueOrThrow({ where: { id: user.id } })).failedLoginAttempts, 0);
+
+  await request('POST', '/auth/register', { ...registration, email: emails[1] }, 201);
+  let pending = await db.user.findUniqueOrThrow({ where: { email: emails[1] } });
+  const message = await request('POST', '/auth/resend-activation', { email: emails[1] }, 200);
+  assert.deepEqual(await request('POST', '/auth/resend-activation', { email: 'missing-' + emails[1] }, 200), message);
+  assert.equal((await db.user.findUniqueOrThrow({ where: { id: pending.id } })).activationCodeHash, pending.activationCodeHash);
+  await db.user.update({ where: { id: pending.id }, data: { activationExpiresAt: new Date(0) } });
+  await request('POST', '/auth/activate', { email: emails[1], code: '1234' }, 400);
+  await request('POST', '/auth/resend-activation', { email: emails[1] }, 200);
+  const failures = await Promise.all(Array.from({ length: 5 }, () =>
+    request('POST', '/auth/activate', { email: emails[1], code: '9999' }, 400)));
+  assert.equal(failures.length, 5);
+  await request('POST', '/auth/activate', { email: emails[1], code: '1234' }, 429);
+  pending = await db.user.findUniqueOrThrow({ where: { id: pending.id } });
+  assert.equal(pending.activationAttempts, 5);
+  await db.user.update({ where: { id: pending.id }, data: { activationExpiresAt: new Date(0) } });
+  await request('POST', '/auth/resend-activation', { email: emails[1] }, 200);
+  await request('POST', '/auth/activate', { email: emails[1], code: '1234' }, 200);
+  console.log('PASS login lockout, activation expiry, resend cooldown and concurrent attempt limits');
+  assert.equal((await request('GET', '/listings', undefined, 200)).length, 2);
+  console.log('PASS stage 6.3 smoke check on PostgreSQL; feed remains public until stage 6.6');
+}
+
+main().catch((error) => { console.error(error); process.exitCode = 1; }).finally(async () => {
+  try {
+    if (app) await app.close();
+  } finally {
+    try {
+      await db.user.deleteMany({ where: { email: { in: emails } } });
+    } finally {
+      await db.$disconnect();
+    }
+  }
+});
