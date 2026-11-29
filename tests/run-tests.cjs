@@ -1,6 +1,7 @@
 ﻿
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
+const { randomBytes } = require('node:crypto');
 
 const server = path.resolve(__dirname, '../src/server');
 const testUrl = process.env.TEST_DATABASE_URL;
@@ -28,7 +29,13 @@ if (process.env.DATABASE_URL) {
     }
 }
 
-const env = { ...process.env, DATABASE_URL: testUrl };
+const env = {
+    ...process.env,
+    DATABASE_URL: testUrl,
+    NODE_ENV: 'test',
+    JWT_SECRET: randomBytes(32).toString('hex'),
+    AUTH_ACTIVATION_CODE: '1234',
+};
 
 function run(args) {
     const result = spawnSync(process.execPath, args, {
