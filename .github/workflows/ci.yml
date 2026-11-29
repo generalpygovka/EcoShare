@@ -37,6 +37,9 @@ jobs:
         working-directory: src/server
       - run: npm test
         working-directory: src/server
+      - name: Verify stage 6.3 authentication API on PostgreSQL
+        run: npm run auth:check
+        working-directory: src/server
 
   frontend:
     runs-on: ubuntu-latest
