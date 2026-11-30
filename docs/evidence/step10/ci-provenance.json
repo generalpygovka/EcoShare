@@ -1,0 +1,16 @@
+{
+  "source": "gh run list; git diff of Compose-related paths",
+  "composeFilesUnchanged": true,
+  "composeRun": {
+    "conclusion": "success",
+    "id": 46498933567,
+    "url": "https://github.com/generalpygovka/EcoShare/actions/runs/46498933567",
+    "headSha": "34ef8016f35fb97ce1fa4d1ebf96b56358bdfc0a"
+  },
+  "mainRun": {
+    "conclusion": "success",
+    "id": 46504445627,
+    "url": "https://github.com/generalpygovka/EcoShare/actions/runs/46504445627",
+    "headSha": "113d3ed11c5dfcd669a61ec8ce0ca7e24c1e9630"
+  }
+}

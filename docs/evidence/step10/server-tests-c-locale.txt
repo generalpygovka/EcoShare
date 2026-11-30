@@ -1,0 +1,93 @@
+Prisma schema loaded from prisma\schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to .\node_modules\@prisma\client in 66ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "ecoshare_test", schema "public" at "127.0.0.1:5433"
+
+4 migrations found in prisma/migrations
+
+Applying migration `20261127204806_init_core`
+Applying migration `20261129074802_add_auth_sessions`
+Applying migration `20261130113511_add_reservations`
+Applying migration `20261130152000_add_moderation`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261127204806_init_core/
+    └─ migration.sql
+  └─ 20261129074802_add_auth_sessions/
+    └─ migration.sql
+  └─ 20261130113511_add_reservations/
+    └─ migration.sql
+  └─ 20261130152000_add_moderation/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Демонстраційні дані записано до PostgreSQL.
+✔ Health endpoint returns OK (494.0007ms)
+✔ Listings API returns visible listings (11.2409ms)
+✖ Search is case insensitive (4.5129ms)
+✔ Listings expose only public fields (4.5482ms)
+✔ Demo user does not expose private data (1.9571ms)
+✔ Repeated search parameter returns 400 (2.1165ms)
+✔ Listings return changes made in PostgreSQL (46.3572ms)
+✔ Listings hide non-public statuses in PostgreSQL (20.4287ms)
+✔ Auth/Users returns only public fields from PostgreSQL (4.689ms)
+✔ Registration validates input and stores an inactive resident (1126.9201ms)
+✔ Activation, login, editing own profile and logout (1229.3377ms)
+✔ Logging out revokes feed access only for the session that ended (477.5486ms)
+✔ Expired or exhausted activation requires a fresh request (1606.2951ms)
+✔ Password attempt limit and blocking of an active session (1166.275ms)
+✔ Resident inherits Guest behavior (0.4897ms)
+✔ Listing rejects empty title (0.2883ms)
+✔ Service works with repository contract (0.2119ms)
+✔ Service excludes hidden and closed listings (0.5388ms)
+✔ Listing creation saves JPEG, PNG and WebP with their detected types (825.617ms)
+✔ Listing validation rejects invalid fields and missing, unsupported or oversized photos (63.4741ms)
+✔ Private listing routes and photos require a session; mine only returns the caller’s listings (19.2824ms)
+✔ Only the owner can edit or close a listing, and photo replacement preserves consistent files (47.0235ms)
+✔ Feed filters apply together and search treats percent signs as text (14.6367ms)
+✔ Inactive listings expire on startup and on a later sweep, and only the owner can renew (17.7393ms)
+✔ A complaint needs a session, a valid reason and a comment (1131.6464ms)
+✔ Hiding a listing resolves the complaint once and cancels the reservation (54.8162ms)
+✔ Dismissing a complaint leaves the listing visible (8.8024ms)
+✔ A temporary block rejects login and existing sessions until it ends (220.981ms)
+✔ Only the admin receives aggregate counts without personal data (26.1156ms)
+✔ One active reservation wins a concurrent request; either side can cancel (964.2622ms)
+✔ Only the borrower may see contact or send one message; only the owner may transfer (50.6675ms)
+✔ An expired reservation closes access and releases the listing (20.524ms)
+✔ Closing a reserved listing cancels the reservation without reopening the listing (12.7183ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 32
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13459.0098
+
+✖ failing tests:
+
+test at ..\..\tests\api.test.cjs:97:1
+✖ Search is case insensitive (4.5129ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (C:\Users\indev\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\ae89196d-898c-4fdc-a67e-ce38786dc778\93cf7ad3-399b-4866-9e93-b04db429f2a7\scratch-2026-11-02-1f0697\EcoShare-ci\tests\api.test.cjs:105:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

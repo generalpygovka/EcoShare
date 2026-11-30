@@ -1,0 +1,8 @@
+{
+  "ports": [
+    3000,
+    5433
+  ],
+  "checkedAtUtc": "2026-11-30T21:01:27.8508772Z",
+  "temporaryListenerCount": 0
+}
