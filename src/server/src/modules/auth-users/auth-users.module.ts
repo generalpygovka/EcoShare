@@ -18,6 +18,6 @@ import { SessionGuard } from './session.guard';
   ],
   controllers: [AuthUsersController, AuthController],
   providers: [AuthService, SessionGuard, { provide: AUTH_USERS, useClass: AuthUsersService }],
-  exports: [AUTH_USERS, SessionGuard],
+  exports: [AUTH_USERS, AuthService, SessionGuard],
 })
 export class AuthUsersModule {}

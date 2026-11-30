@@ -3,7 +3,7 @@ import type { ListingView } from './types';
 export type Building = {
   id: string;
   name: string;
-  dormitoryName: string;
+  dormitory: string;
 };
 
 export type Profile = {
