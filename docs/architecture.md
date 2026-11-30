@@ -14,6 +14,8 @@ flowchart TD
     B -->|HTTP API| C[NestJS]
     C --> D[Listings]
     C --> E[Auth/Users]
+    C --> N[Notifications]
+    N --> G
     D -->|IAuthUsers| E
     D --> F[PrismaListingRepository]
     F --> G[PrismaService]
@@ -94,11 +96,18 @@ ListingPhotoStorage зберігає файли локально; Prisma збе�
 ListingExpirationService перевіряє активність при старті та раз на годину і знімає
 доступні оголошення після 30 днів без активності.
 
+### Notifications
+
+NotificationsModule надає захищені SessionGuard маршрути списку власних сповіщень
+і позначення прочитаним. Експортований NotificationsService записує подію через
+транзакцію модуля бронювань, враховує notificationsEnabled та пропускає дублікати
+за унікальним ключем одержувача, бронювання і типу події.
+Контракт для підключення в кроці 8.3: [API сповіщень](notifications-api.md).
+
 ### Подальший розвиток
 
 - Reservations — ітерація 2.
 - Contact — ітерація 2.
-- Notifications — ітерація 2.
 - Moderation — ітерація 3.
 
 ## 4. Спільний формат ListingView
@@ -169,7 +178,7 @@ AuthUsersModule експортує AuthService для залежності ць�
 Демонстраційні оголошення:
 
 - listing-drill — доступне.
-- listing-book — заброньоване.
+- listing-book — доступне (демодані не створюють активне бронювання).
 
 Приховані та закриті оголошення зберігаються у PostgreSQL, але не потрапляють до стрічки.
 

@@ -40,6 +40,9 @@ jobs:
       - name: Verify stage 6.3 authentication API on PostgreSQL
         run: npm run auth:check
         working-directory: src/server
+      - name: Verify private notification API on PostgreSQL
+        run: npm run notifications:check
+        working-directory: src/server
 
   frontend:
     runs-on: ubuntu-latest
