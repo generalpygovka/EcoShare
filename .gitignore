@@ -155,3 +155,4 @@ coverage/
 .env.*
 !.env.example
 *.log
+src/server/uploads/

@@ -3,7 +3,8 @@ import { AUTH_USERS } from '../auth-users/auth.contract';
 import type { IAuthUsers } from '../auth-users/auth.contract';
 import { LISTING_REPOSITORY } from './listing.repository';
 import type { IListingRepository } from './listing.repository';
-import type { IListings, ListingView } from './listings.contract';
+import { listingPhotoUrl } from './listings.contract';
+import type { FeedFilters, IListings, ListingView } from './listings.contract';
 
 @Injectable()
 export class ListingsService implements IListings {
@@ -12,8 +13,8 @@ export class ListingsService implements IListings {
     @Inject(AUTH_USERS) private readonly users: IAuthUsers,
   ) {}
 
-  async list(search = ''): Promise<ListingView[]> {
-    const candidates = await this.repository.findForFeed(search);
+  async list(search = '', filters?: FeedFilters): Promise<ListingView[]> {
+    const candidates = await this.repository.findForFeed(search, filters);
 
     const owners = await this.users.findPublicByIds(
       candidates.map((item) => item.ownerId),
@@ -31,6 +32,7 @@ export class ListingsService implements IListings {
         dormitory: item.dormitory,
         status: item.status,
         ownerName: names.get(item.ownerId) ?? 'Мешканець',
+        photoUrl: listingPhotoUrl(item.id, item.photoId),
       }];
     });
   }
