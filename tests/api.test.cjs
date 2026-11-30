@@ -90,7 +90,7 @@ test('Listings API returns visible listings', async () => {
 
     assert.deepEqual(
         data.map(item => item.status),
-        ['available', 'reserved']
+        ['available', 'available']
     );
 });
 

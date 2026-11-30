@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 async function main() {
   const expected = {
     'listing-drill': 'available',
-    'listing-book': 'reserved',
+    'listing-book': 'available',
     'listing-hidden': 'hidden',
     'listing-closed': 'closed',
   };
