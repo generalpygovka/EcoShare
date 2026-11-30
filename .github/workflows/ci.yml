@@ -46,6 +46,9 @@ jobs:
       - name: Verify reservation contact and one-time message on PostgreSQL
         run: npm run contact:check
         working-directory: src/server
+      - name: Verify account blocks and admin statistics on PostgreSQL
+        run: npm run moderation-admin:check
+        working-directory: src/server
 
   frontend:
     runs-on: ubuntu-latest
