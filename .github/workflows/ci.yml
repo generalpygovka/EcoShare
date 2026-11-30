@@ -43,6 +43,9 @@ jobs:
       - name: Verify private notification API on PostgreSQL
         run: npm run notifications:check
         working-directory: src/server
+      - name: Verify reservation contact and one-time message on PostgreSQL
+        run: npm run contact:check
+        working-directory: src/server
 
   frontend:
     runs-on: ubuntu-latest

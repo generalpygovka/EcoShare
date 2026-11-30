@@ -4,6 +4,7 @@ import { AuthUsersModule } from '../auth-users/auth-users.module';
 import { SessionGuard, type AuthRequest } from '../auth-users/session.guard';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ReservationsService } from './reservations.service';
+import { ReservationContactController } from './reservation-contact.controller';
 
 @Controller()
 @UseGuards(SessionGuard)
@@ -36,7 +37,7 @@ class ReservationsController {
 
 @Module({
   imports: [PrismaModule, AuthUsersModule, NotificationsModule],
-  controllers: [ReservationsController],
+  controllers: [ReservationsController, ReservationContactController],
   providers: [ReservationsService],
   exports: [ReservationsService],
 })
