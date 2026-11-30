@@ -18,36 +18,68 @@ export function ListingImage({ photoUrl, title, token, onExit }: {
   token: string;
   onExit: () => void;
 }) {
-  const [image, setImage] = useState<{ source: string; url: string } | null>(null);
-  const [failedSource, setFailedSource] = useState<string | null>(null);
+  const [image, setImage] = useState<{
+    source: string;
+    url: string;
+  } | null>(null);
+
+  const [failedSource, setFailedSource] =
+    useState<string | null>(null);
 
   useEffect(() => {
     if (!photoUrl) return;
+
     const controller = new AbortController();
     let objectUrl: string | undefined;
+
     setFailedSource(null);
 
     getListingPhoto(photoUrl, token, controller.signal)
       .then((blob) => {
         if (controller.signal.aborted) return;
+
         objectUrl = URL.createObjectURL(blob);
-        setImage({ source: photoUrl, url: objectUrl });
+
+        setImage({
+          source: photoUrl,
+          url: objectUrl,
+        });
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
-        if (error instanceof ApiError && error.status === 401) onExit();
-        else setFailedSource(photoUrl);
+
+        if (error instanceof ApiError && error.status === 401) {
+          onExit();
+        } else {
+          setFailedSource(photoUrl);
+        }
       });
 
     return () => {
       controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
     };
   }, [photoUrl, token, onExit]);
 
-  if (!photoUrl) return <p className="photo-placeholder">Фото немає</p>;
-  if (failedSource === photoUrl) return <p className="photo-placeholder">Фото недоступне</p>;
-  if (image?.source !== photoUrl) return <p className="photo-placeholder">Завантаження фото…</p>;
+  if (!photoUrl) {
+    return <p className="photo-placeholder">Фото немає</p>;
+  }
+
+  if (failedSource === photoUrl) {
+    return <p className="photo-placeholder">Фото недоступне</p>;
+  }
+
+  if (image?.source !== photoUrl) {
+    return (
+      <p className="photo-placeholder">
+        Завантаження фото…
+      </p>
+    );
+  }
+
   return (
     <img
       className="listing-photo"
@@ -58,10 +90,20 @@ export function ListingImage({ photoUrl, title, token, onExit }: {
   );
 }
 
-export function ListingFeed({ items, token, onExit }: {
+export function ListingFeed({
+  items,
+  token,
+  onExit,
+  ownIds,
+  busy,
+  onReserve,
+}: {
   items: ListingView[];
   token: string;
   onExit: () => void;
+  ownIds?: ReadonlySet<string>;
+  busy?: boolean;
+  onReserve?: (id: string) => void;
 }) {
   if (items.length === 0) {
     return (
@@ -87,7 +129,12 @@ export function ListingFeed({ items, token, onExit }: {
 
           <h3>{item.title}</h3>
 
-          <ListingImage photoUrl={item.photoUrl} title={item.title} token={token} onExit={onExit} />
+          <ListingImage
+            photoUrl={item.photoUrl}
+            title={item.title}
+            token={token}
+            onExit={onExit}
+          />
 
           <p className="dormitory">
             {item.dormitory}
@@ -100,6 +147,21 @@ export function ListingFeed({ items, token, onExit }: {
           <p className="owner">
             Автор: {item.ownerName}
           </p>
+
+          {ownIds &&
+            !ownIds.has(item.id) &&
+            item.status === 'available' &&
+            onReserve && (
+              <div className="listing-actions">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onReserve(item.id)}
+                >
+                  Забронювати
+                </button>
+              </div>
+            )}
         </article>
       ))}
     </div>
