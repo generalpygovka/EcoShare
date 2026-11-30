@@ -234,6 +234,34 @@ test('Activation, login, editing own profile and logout', async () => {
     });
 });
 
+test('Logging out revokes feed access only for the session that ended', async () => {
+    const credentials = { email: 'demo@edu.kpi.ua', password: 'EcoShareDemo123!' };
+    const liveTokens = new Set();
+
+    try {
+        assert.equal((await call('listings')).status, 401);
+
+        for (let i = 0; i < 2; i++) {
+            const login = await call('auth/login', 'POST', credentials);
+            assert.equal(login.status, 200);
+            assert.equal(typeof login.data.accessToken, 'string');
+            liveTokens.add(login.data.accessToken);
+        }
+
+        const [first, second] = liveTokens;
+        assert.equal(liveTokens.size, 2);
+        assert.equal((await call('listings?search=дриль', 'GET', undefined, first)).status, 200);
+        assert.equal((await call('auth/logout', 'POST', undefined, first)).status, 200);
+        liveTokens.delete(first);
+        assert.equal((await call('listings', 'GET', undefined, first)).status, 401);
+        assert.equal((await call('listings', 'GET', undefined, second)).status, 200);
+    } finally {
+        for (const token of liveTokens) {
+            await call('auth/logout', 'POST', undefined, token);
+        }
+    }
+});
+
 test('Expired or exhausted activation requires a fresh request', async () => {
     await withAccount(async (credentials, details, code) => {
         assert.equal(
