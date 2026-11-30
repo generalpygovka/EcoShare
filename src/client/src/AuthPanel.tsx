@@ -1,10 +1,7 @@
-/// <reference types="vite/client" />
-
 import { useEffect, useState, type FormEvent } from 'react';
 
 import {
   api,
-  ApiError,
   getBuildings,
   type Building,
   type Session,
@@ -33,7 +30,6 @@ export function BuildingSelect({
   const [value, setValue] = useState(initial);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [manual, setManual] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -44,19 +40,8 @@ export function BuildingSelect({
           setItems(data);
         }
       })
-      .catch((error) => {
-        if (controller.signal.aborted) return;
-
-        if (
-          import.meta.env.DEV &&
-          error instanceof ApiError &&
-          error.status === 404
-        ) {
-          setManual(true);
-          setError(
-            'API корпусів ще недоступне. Введіть ID корпусу для тестування.'
-          );
-        } else {
+      .catch(() => {
+        if (!controller.signal.aborted) {
           setError('Не вдалося завантажити корпуси');
         }
       })
@@ -68,26 +53,6 @@ export function BuildingSelect({
 
     return () => controller.abort();
   }, []);
-
-  if (manual) {
-    return (
-      <label>
-        ID корпусу{' '}
-        <input
-          name="buildingId"
-          value={value}
-          placeholder="building-1"
-          onChange={(e) => setValue(e.target.value)}
-          maxLength={100}
-          required
-        />
-
-        <small role="status">
-          {error}
-        </small>
-      </label>
-    );
-  }
 
   return (
     <label>
@@ -167,15 +132,14 @@ export function AuthPanel({
         });
 
         onLogin(session);
-      }
 
-      else if (mode === 'register') {
+      } else if (mode === 'register') {
         const buildingId = String(
           form.get('buildingId') ?? ''
         ).trim();
 
         if (!buildingId) {
-          throw new Error('Оберіть або вкажіть корпус');
+          throw new Error('Оберіть корпус');
         }
 
         const result = await api<RegistrationResult>(
@@ -197,13 +161,14 @@ export function AuthPanel({
         );
 
         setEmail(result.email);
+
         setMessage(
           'Акаунт створено. Введіть код активації.'
         );
-        setMode('activate');
-      }
 
-      else if (mode === 'activate') {
+        setMode('activate');
+
+      } else if (mode === 'activate') {
         const result = await api<ActivationResult>(
           '/auth/activate',
           {
@@ -222,10 +187,10 @@ export function AuthPanel({
         setMessage(
           'Акаунт успішно активовано. Тепер можна увійти.'
         );
-        setMode('login');
-      }
 
-      else if (mode === 'resend') {
+        setMode('login');
+
+      } else if (mode === 'resend') {
         const result = await api<MessageResult>(
           '/auth/resend-activation',
           {
@@ -239,12 +204,14 @@ export function AuthPanel({
         setMessage(result.message);
         setMode('activate');
       }
+
     } catch (e) {
       setError(
         e instanceof Error
           ? e.message
           : 'Сталася помилка'
       );
+
     } finally {
       setBusy(false);
     }
@@ -273,6 +240,7 @@ export function AuthPanel({
       <h2>{titles[mode]}</h2>
 
       {message && <p role="status">{message}</p>}
+
       {error && <p role="alert">{error}</p>}
 
       <form key={mode} onSubmit={submit}>
