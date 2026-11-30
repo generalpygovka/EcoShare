@@ -8,7 +8,6 @@ import {
 import {
   api,
   ApiError,
-  getListings,
   getProfile,
   type Profile,
   type Session,
@@ -16,8 +15,7 @@ import {
 } from './api';
 
 import { AuthPanel, BuildingSelect } from './AuthPanel';
-import { ListingFeed } from './ListingFeed';
-import type { ListingView } from './types';
+import { ListingsPage } from './ListingsPage';
 
 // @ts-ignore
 import './styles.css';
@@ -32,13 +30,6 @@ function MemberPage({
   const token = session.accessToken;
 
   const [profile, setProfile] = useState(session.user);
-  const [items, setItems] = useState<ListingView[]>([]);
-
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
-
-  const [loading, setLoading] = useState(true);
-  const [feedError, setFeedError] = useState('');
   const [profileError, setProfileError] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,32 +69,6 @@ function MemberPage({
 
     return () => controller.abort();
   }, [token, handleError]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    setLoading(true);
-    setFeedError('');
-
-    getListings(query, token, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) {
-          setItems(data);
-        }
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) {
-          handleError(error, setFeedError);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      });
-
-    return () => controller.abort();
-  }, [query, token, handleError]);
 
   async function saveProfile(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -254,39 +219,11 @@ function MemberPage({
         </fieldset>
       </form>
 
-      <h2>Оголошення</h2>
-
-      <form
-        className="search-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setQuery(search.trim());
-        }}
-      >
-        <input
-          className="search-input"
-          aria-label="Пошук оголошень"
-          placeholder="Пошук оголошень..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-
-        <button className="search-btn" type="submit">
-          Знайти
-        </button>
-      </form>
-
-      {loading && (
-        <p role="status">Завантаження...</p>
-      )}
-
-      {feedError && (
-        <p role="alert">{feedError}</p>
-      )}
-
-      {!loading && !feedError && (
-        <ListingFeed items={items} />
-      )}
+      <ListingsPage
+        token={token}
+        location={profile.dormitory + ' — ' + profile.buildingName}
+        onExit={onExit}
+      />
     </>
   );
 }
