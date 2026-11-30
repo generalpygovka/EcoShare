@@ -19,6 +19,8 @@ const { PrismaClient } = require(path.join(server, 'node_modules/@prisma/client'
 const { compare } = require(path.join(server, 'node_modules/bcryptjs'));
 const { JwtService } = require(path.join(server, 'node_modules/@nestjs/jwt'));
 const { trainingActivationCode } = require(path.join(server, 'dist/modules/auth-users/auth.config.js'));
+const { SessionGuard } = require(path.join(server, 'dist/modules/auth-users/session.guard.js'));
+const { requireRole } = require(path.join(server, 'dist/modules/auth-users/require-role.js'));
 const db = new PrismaClient();
 const marker = randomUUID();
 const emails = [`auth-${marker}@edu.kpi.ua`, `locked-${marker}@kpi.ua`];
@@ -141,6 +143,35 @@ async function main() {
 
   const jwt = new JwtService({ secret: process.env.JWT_SECRET });
   const claims = jwt.decode(token);
+  const guard = app.get(SessionGuard);
+  const guardedRequest = async (accessToken = token) => {
+    const req = { headers: { authorization: 'Bearer ' + accessToken } };
+    assert.equal(await guard.canActivate({ switchToHttp: () => ({ getRequest: () => req }) }), true);
+    return req;
+  };
+  assert.deepEqual((await guardedRequest()).auth, {
+    userId: user.id, sessionId: claims.jti, role: 'resident',
+  });
+  const roleInToken = jwt.sign({ sub: user.id, jti: claims.jti, role: 'admin' }, {
+    issuer: 'EcoShare', audience: 'EcoShare', expiresIn: 3600,
+  });
+  const residentRequest = await guardedRequest(roleInToken);
+  requireRole(residentRequest, 'resident');
+  for (const role of ['moderator', 'admin']) {
+    assert.throws(() => requireRole(residentRequest, role), (error) => error.getStatus() === 403);
+  }
+  // Change only this fixture; the same token must use the current database role.
+  for (const role of ['moderator', 'admin', 'resident']) {
+    await db.user.update({ where: { id: user.id }, data: { role } });
+    const req = await guardedRequest();
+    assert.equal(req.auth.role, role);
+    requireRole(req, role);
+    for (const other of ['resident', 'moderator', 'admin'].filter((value) => value !== role)) {
+      assert.throws(() => requireRole(req, other), (error) => error.getStatus() === 403);
+    }
+  }
+  assert.throws(() => requireRole(residentRequest, 'admin'), (error) => error.getStatus() === 403);
+  console.log('PASS current database session role, ignored JWT role claim, live role changes and exact requireRole checks');
   const signatureParts = token.split('.');
   signatureParts[2] = (signatureParts[2][0] === 'a' ? 'b' : 'a') + signatureParts[2].slice(1);
   await rejectSession(signatureParts.join('.'));

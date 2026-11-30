@@ -1,9 +1,11 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import type { UserRole } from '@prisma/client';
 import { AuthService } from './auth.service';
 
 export interface SessionPrincipal {
   userId: string;
   sessionId: string;
+  role: UserRole;
 }
 
 export interface AuthRequest {

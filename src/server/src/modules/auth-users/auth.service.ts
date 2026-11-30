@@ -180,7 +180,7 @@ export class AuthService {
       where: { id: payload.jti },
       select: {
         id: true, userId: true, expiresAt: true,
-        user: { select: { active: true, blockedUntil: true } },
+        user: { select: { active: true, blockedUntil: true, role: true } },
       },
     });
     if (!session || session.userId !== payload.sub || session.expiresAt.getTime() <= Date.now() ||
@@ -188,7 +188,7 @@ export class AuthService {
     if (session.user.blockedUntil && session.user.blockedUntil.getTime() > Date.now()) {
       throw new ForbiddenException('Акаунт тимчасово заблокований');
     }
-    return { userId: session.userId, sessionId: session.id };
+    return { userId: session.userId, sessionId: session.id, role: session.user.role };
   }
 
   async profile(userId: string) {
