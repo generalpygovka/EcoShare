@@ -32,22 +32,43 @@ const db = new PrismaClient();
 
 let app;
 let base;
+let feedToken;
 
 before(async () => {
     app = await createApp();
     await app.listen(0, '127.0.0.1');
     base = await app.getUrl();
+    const response = await fetch(`${base}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'demo@edu.kpi.ua', password: 'EcoShareDemo123!' }),
+    });
+    assert.equal(response.status, 200);
+    feedToken = (await response.json()).accessToken;
+    assert.equal(typeof feedToken, 'string');
 });
 
 after(async () => {
     try {
-        if (app) {
-            await app.close();
+        if (app && feedToken) {
+            const response = await fetch(`${base}/api/auth/logout`, {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + feedToken },
+            });
+            assert.equal(response.status, 200);
         }
     } finally {
-        await db.$disconnect();
+        try {
+            if (app) await app.close();
+        } finally {
+            await db.$disconnect();
+        }
     }
 });
+
+function fetchFeed(url) {
+    return fetch(url, { headers: { Authorization: 'Bearer ' + feedToken } });
+}
 
 test('Health endpoint returns OK', async () => {
     const response = await fetch(`${base}/api/health`);
@@ -61,7 +82,7 @@ test('Health endpoint returns OK', async () => {
 });
 
 test('Listings API returns visible listings', async () => {
-    const response = await fetch(`${base}/api/listings`);
+    const response = await fetchFeed(`${base}/api/listings`);
     const data = await response.json();
 
     assert.equal(response.status, 200);
@@ -74,7 +95,7 @@ test('Listings API returns visible listings', async () => {
 });
 
 test('Search is case insensitive', async () => {
-    const response = await fetch(
+    const response = await fetchFeed(
         `${base}/api/listings?search=${encodeURIComponent('ДРИЛЬ')}`
     );
 
@@ -86,7 +107,7 @@ test('Search is case insensitive', async () => {
 });
 
 test('Listings expose only public fields', async () => {
-    const response = await fetch(`${base}/api/listings`);
+    const response = await fetchFeed(`${base}/api/listings`);
     const data = await response.json();
 
     const expectedFields = [
@@ -117,7 +138,7 @@ test('Demo user does not expose private data', async () => {
 });
 
 test('Repeated search parameter returns 400', async () => {
-    const response = await fetch(
+    const response = await fetchFeed(
         `${base}/api/listings?search=one&search=two`
     );
 
@@ -168,7 +189,7 @@ async function withListingFixture(run) {
 }
 
 async function searchFeed(marker) {
-    const response = await fetch(
+    const response = await fetchFeed(
         base + '/api/listings?search=' + encodeURIComponent(marker)
     );
 

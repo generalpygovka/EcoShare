@@ -1,4 +1,4 @@
-// Reproducible developer smoke check for stage 6.3; the team's auth test suite is stage 6.4.
+// Reproducible authentication and protected-feed smoke check on isolated PostgreSQL.
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { randomBytes, randomUUID } = require('node:crypto');
@@ -41,6 +41,11 @@ async function request(method, route, body, status, token) {
   return data;
 }
 
+async function rejectSession(token, status = 401) {
+  await request('GET', '/users/me', undefined, status, token);
+  await request('GET', '/listings', undefined, status, token);
+}
+
 async function main() {
   try {
     for (const code of ['123', '12345', '12345678']) {
@@ -71,6 +76,9 @@ async function main() {
   console.log('PASS public buildings endpoint returns the PostgreSQL directory without authentication');
   const registration = { email: emails[0], password, displayName: 'Перевірка API', buildingId: selectedBuilding.id };
   await request('GET', '/users/me', undefined, 401);
+  await request('GET', '/listings', undefined, 401);
+  await request('GET', '/listings?search=' + encodeURIComponent('ДРИЛЬ'), undefined, 401);
+  await request('GET', '/listings', undefined, 401, 'invalid-token');
   await request('POST', '/auth/logout', {}, 401);
   await request('POST', '/auth/register', { ...registration, role: 'admin' }, 400);
   await request('POST', '/auth/register', { ...registration, buildingId: 'missing' }, 400);
@@ -114,6 +122,10 @@ async function main() {
   }
   const token = login.accessToken;
   assert.equal((await request('GET', '/users/me', undefined, 200, token)).id, user.id);
+  assert.equal((await request('GET', '/listings', undefined, 200, token)).length, 2);
+  const search = await request('GET', '/listings?search=' + encodeURIComponent('ДРИЛЬ'), undefined, 200, token);
+  assert.equal(search.length, 1);
+  assert.equal(search[0].title, 'Дриль Bosch');
   const updated = await request('PATCH', '/users/me', {
     displayName: 'Оновлений профіль', buildingId: 'building-2', contact: '@smoke', notificationsEnabled: false,
   }, 200, token);
@@ -131,33 +143,34 @@ async function main() {
   const claims = jwt.decode(token);
   const signatureParts = token.split('.');
   signatureParts[2] = (signatureParts[2][0] === 'a' ? 'b' : 'a') + signatureParts[2].slice(1);
-  await request('GET', '/users/me', undefined, 401, signatureParts.join('.'));
-  await request('GET', '/users/me', undefined, 401, jwt.sign({ sub: user.id, jti: claims.jti }, {
+  await rejectSession(signatureParts.join('.'));
+  await rejectSession(jwt.sign({ sub: user.id, jti: claims.jti }, {
     issuer: 'EcoShare', audience: 'EcoShare', expiresIn: -1,
   }));
-  await request('GET', '/users/me', undefined, 401, jwt.sign({ sub: user.id, jti: claims.jti }, {
+  await rejectSession(jwt.sign({ sub: user.id, jti: claims.jti }, {
     issuer: 'EcoShare', audience: 'wrong-audience', expiresIn: 3600,
   }));
-  await request('GET', '/users/me', undefined, 401, jwt.sign({ sub: user.id, jti: claims.jti }, {
+  await rejectSession(jwt.sign({ sub: user.id, jti: claims.jti }, {
     issuer: 'EcoShare', audience: 'EcoShare', algorithm: 'HS384', expiresIn: 3600,
   }));
-  await request('GET', '/users/me', undefined, 401, jwt.sign({ sub: user.id, jti: claims.jti }, {
+  await rejectSession(jwt.sign({ sub: user.id, jti: claims.jti }, {
     issuer: 'EcoShare', audience: 'EcoShare', noTimestamp: true,
   }));
   await db.authSession.update({ where: { id: claims.jti }, data: { expiresAt: new Date(0) } });
-  await request('GET', '/users/me', undefined, 401, token);
+  await rejectSession(token);
   await db.authSession.update({ where: { id: claims.jti }, data: { expiresAt: new Date(Date.now() + 60_000) } });
   await db.user.update({ where: { id: user.id }, data: { active: false } });
-  await request('GET', '/users/me', undefined, 401, token);
+  await rejectSession(token);
   await db.user.update({ where: { id: user.id }, data: { active: true, blockedUntil: new Date(Date.now() + 60_000) } });
-  await request('GET', '/users/me', undefined, 403, token);
+  await rejectSession(token, 403);
   await request('POST', '/auth/login', { email: emails[0], password }, 403);
   await db.user.update({ where: { id: user.id }, data: { blockedUntil: null } });
   const second = await request('POST', '/auth/login', { email: emails[0], password }, 200);
   await request('POST', '/auth/logout', {}, 200, token);
   assert.equal(await db.authSession.findUnique({ where: { id: claims.jti } }), null);
-  await request('GET', '/users/me', undefined, 401, token);
+  await rejectSession(token);
   await request('GET', '/users/me', undefined, 200, second.accessToken);
+  assert.equal((await request('GET', '/listings', undefined, 200, second.accessToken)).length, 2);
   console.log('PASS JWT signature/expiry/audience/algorithm, session expiry, account status and logout revocation');
 
   for (let i = 0; i < 5; i++) {
@@ -189,8 +202,8 @@ async function main() {
   await request('POST', '/auth/resend-activation', { email: emails[1] }, 200);
   await request('POST', '/auth/activate', { email: emails[1], code: '1234' }, 200);
   console.log('PASS login lockout, activation expiry, resend cooldown and concurrent attempt limits');
-  assert.equal((await request('GET', '/listings', undefined, 200)).length, 2);
-  console.log('PASS stage 6.3 smoke check on PostgreSQL; feed remains public until stage 6.6');
+  await request('GET', '/listings', undefined, 401);
+  console.log('PASS protected feed: guest 401, valid session 200, invalid/expired/revoked sessions rejected');
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; }).finally(async () => {

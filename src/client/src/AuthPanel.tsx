@@ -75,7 +75,7 @@ export function BuildingSelect({
 
         {items.map((item) => (
           <option key={item.id} value={item.id}>
-            {item.dormitoryName} — {item.name}
+            {item.dormitory} — {item.name}
           </option>
         ))}
       </select>
