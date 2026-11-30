@@ -1,0 +1,34 @@
+PASS fresh database: 0 public tables before migrations
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "ecoshare_load", schema "public" at "127.0.0.1:5433"
+
+4 migrations found in prisma/migrations
+
+Applying migration `20261127204806_init_core`
+Applying migration `20261129074802_add_auth_sessions`
+Applying migration `20261130113511_add_reservations`
+Applying migration `20261130152000_add_moderation`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261127204806_init_core/
+    └─ migration.sql
+  └─ 20261129074802_add_auth_sessions/
+    └─ migration.sql
+  └─ 20261130113511_add_reservations/
+    └─ migration.sql
+  └─ 20261130152000_add_moderation/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Демонстраційні дані записано до PostgreSQL.
+┌─────────┬─────────────────────────┬─────────────┐
+│ (index) │ title                   │ status      │
+├─────────┼─────────────────────────┼─────────────┤
+│ 0       │ 'Дриль Bosch'           │ 'available' │
+│ 1       │ 'Книга з програмування' │ 'available' │
+│ 2       │ 'Приховане оголошення'  │ 'hidden'    │
+│ 3       │ 'Закрите оголошення'    │ 'closed'    │
+└─────────┴─────────────────────────┴─────────────┘
+Перевірки даних PostgreSQL пройдено.

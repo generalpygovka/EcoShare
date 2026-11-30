@@ -1,0 +1,5 @@
+PASS block permissions, resident-only target, unknown user 404 and strict hour/reason validation without writes
+PASS 1/168-hour blocks and durable audit; existing session and login denied until expiry, another user unaffected
+PASS audit failure rolls back the real account update
+PASS private aggregate statistics count quantity, exclude drafts, include hidden/closed items and reflect real transfers
+PASS live role downgrade and revoked sessions deny privileged actions

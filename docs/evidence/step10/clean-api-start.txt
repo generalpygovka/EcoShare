@@ -1,0 +1,2 @@
+PASS clean startup, health, demo login, feed, search and logout
+QA API ready on 127.0.0.1:3000
