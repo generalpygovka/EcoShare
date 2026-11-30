@@ -67,5 +67,5 @@ run([
     path.join(__dirname, 'api.test.cjs'),
     path.join(__dirname, 'auth.test.cjs'),
     path.join(__dirname, 'listings-management.test.cjs'),
+    path.join(__dirname, 'reservations.test.cjs'),
 ]);
-
