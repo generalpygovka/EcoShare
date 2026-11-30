@@ -61,6 +61,8 @@ model User {
   buildingId           String
   building             Building @relation(fields: [buildingId], references: [id], onDelete: Restrict)
   listings             Listing[]
+  reservations         Reservation[]
+  notifications        Notification[]
   activationCodeHash   String?
   activationExpiresAt  DateTime?
   activationAttempts   Int           @default(0)
@@ -88,6 +90,7 @@ model Listing {
   category       Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   building       Building      @relation(fields: [buildingId], references: [id], onDelete: Restrict)
   photos         ListingPhoto[]
+  reservations   Reservation[]
 
   @@index([status, createdAt])
   @@index([categoryId])
@@ -115,4 +118,59 @@ model AuthSession {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, expiresAt])
+}
+
+enum ReservationStatus {
+  active
+  cancelled
+  expired
+  transferred
+}
+
+enum NotificationKind {
+  booked
+  cancelled
+  expired
+  message
+  transferred
+}
+
+model Reservation {
+  id            String              @id @default(uuid())
+  listingId     String
+  borrowerId    String
+  status        ReservationStatus   @default(active)
+  createdAt     DateTime            @default(now())
+  expiresAt     DateTime
+  closedAt      DateTime?
+  listing       Listing             @relation(fields: [listingId], references: [id])
+  borrower      User                @relation(fields: [borrowerId], references: [id])
+  message       ReservationMessage?
+  notifications Notification[]
+
+  @@index([listingId, createdAt])
+  @@index([borrowerId, createdAt])
+  @@index([status, expiresAt])
+}
+
+model ReservationMessage {
+  id            String      @id @default(uuid())
+  reservationId String      @unique
+  text          String
+  createdAt     DateTime    @default(now())
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id            String           @id @default(uuid())
+  recipientId   String
+  reservationId String
+  kind          NotificationKind
+  createdAt     DateTime         @default(now())
+  readAt        DateTime?
+  recipient     User             @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  reservation   Reservation      @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+  @@unique([recipientId, reservationId, kind])
+  @@index([recipientId, createdAt])
 }

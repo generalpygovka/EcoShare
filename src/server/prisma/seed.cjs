@@ -62,7 +62,7 @@ async function main() {
       ['listing-drill', 'Дриль Bosch', 'Можу позичити дриль для ремонту.',
         'category-tools', 'building-1', 'available'],
       ['listing-book', 'Книга з програмування', 'Книга для вивчення програмування.',
-        'category-books', 'building-2', 'reserved'],
+        'category-books', 'building-2', 'available'],
       ['listing-hidden', 'Приховане оголошення', 'Це оголошення не повинно відображатися.',
         'category-other', 'building-1', 'hidden'],
       ['listing-closed', 'Закрите оголошення', 'Це оголошення вже закрите.',
