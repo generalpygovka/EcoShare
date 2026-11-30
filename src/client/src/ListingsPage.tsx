@@ -23,6 +23,7 @@ import {
 
 import { ListingForm } from './ListingForm';
 import { BookingsPanel, reserveListing } from './BookingsPanel';
+import { StaffPanel } from './StaffPanel';
 import type { ListingFilters, OwnedListing } from './types';
 
 type Loading<T> =
@@ -83,10 +84,12 @@ export function ListingsPage({
   token,
   location,
   onExit,
+  role,
 }: {
   token: string;
   location: string;
   onExit: () => void;
+  role: 'resident' | 'moderator' | 'admin';
 }) {
   const [filters, setFilters] =
     useState<ListingFilters>({});
@@ -694,6 +697,15 @@ export function ListingsPage({
         refresh={refresh}
         onExit={onExit}
       />
+
+      {role !== 'resident' && (
+        <StaffPanel
+          role={role}
+          token={token}
+          onExit={onExit}
+          onListingChanged={refresh}
+        />
+      )}
     </>
   );
 }

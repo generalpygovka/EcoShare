@@ -1,3 +1,5 @@
+
+import { ComplaintForm } from './ComplaintForm';
 import { useEffect, useState } from 'react';
 import { ApiError, getListingPhoto } from './api';
 import type { ListingStatus, ListingView } from './types';
@@ -147,6 +149,17 @@ export function ListingFeed({
           <p className="owner">
             Автор: {item.ownerName}
           </p>
+
+          {ownIds &&
+            !ownIds.has(item.id) &&
+            (item.status === 'available' ||
+              item.status === 'reserved') && (
+              <ComplaintForm
+                listingId={item.id}
+                token={token}
+                onExit={onExit}
+              />
+            )}
 
           {ownIds &&
             !ownIds.has(item.id) &&

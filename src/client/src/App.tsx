@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useState,
@@ -223,6 +224,7 @@ function MemberPage({
         token={token}
         location={profile.dormitory + ' — ' + profile.buildingName}
         onExit={onExit}
+        role={profile.role}
       />
     </>
   );
