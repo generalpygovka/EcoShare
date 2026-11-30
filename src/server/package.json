@@ -13,6 +13,7 @@
     "test:unit": "npm run build && node --test ../../tests/domain.test.cjs",
     "auth:check": "node --env-file-if-exists=../../.env ../../scripts/check-auth.cjs",
     "notifications:check": "node --env-file-if-exists=../../.env ../../scripts/check-notifications.cjs",
+    "contact:check": "node --env-file-if-exists=../../.env ../../scripts/check-reservation-contact.cjs",
     "db:validate": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js validate",
     "db:generate": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js generate",
     "db:migrate": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate dev --skip-generate",
