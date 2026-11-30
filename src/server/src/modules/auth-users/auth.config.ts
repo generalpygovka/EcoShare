@@ -27,7 +27,7 @@ export function jwtOptions(): JwtModuleOptions {
 export function trainingActivationCode(): string {
   const code = process.env.AUTH_ACTIVATION_CODE;
   if (!['development', 'test'].includes(process.env.NODE_ENV ?? 'development') ||
-      !code || !/^\d{4,8}$/.test(code)) {
+      !code || !/^\d{4}$/.test(code)) {
     throw new ServiceUnavailableException('Учбова активація не налаштована; доставка листів ще не реалізована');
   }
   return code;

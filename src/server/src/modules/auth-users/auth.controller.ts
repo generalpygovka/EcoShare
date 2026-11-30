@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { activationInput, emailInput, loginInput, registrationInput } from './auth.input';
@@ -9,6 +9,11 @@ import type { AuthRequest } from './session.guard';
 @UseGuards(ThrottlerGuard)
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
+
+  @Get('buildings')
+  buildings() {
+    return this.auth.buildings();
+  }
 
   @Post('register')
   register(@Body() body: unknown) {
