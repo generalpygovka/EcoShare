@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import type { ListingStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ReservationsService } from '../reservations/reservations.service';
 import { ListingPhotoStorage, type UploadedListingPhoto } from './listing-photo.storage';
 import { listingPhotoUrl } from './listings.contract';
 import type { ListingWriteInput } from './listing-write.input';
@@ -45,6 +46,7 @@ export class ListingManagementService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: ListingPhotoStorage,
+    private readonly reservations: ReservationsService,
   ) {}
 
   categories() {
@@ -160,6 +162,7 @@ export class ListingManagementService {
   private async transition(ownerId: string, id: string, from: ListingStatus[], status: ListingStatus) {
     const row = await this.prisma.$transaction(async (tx) => {
       await this.updateOwned(tx, ownerId, id, from, { status, lastActivityAt: new Date() });
+      if (status === 'closed') await this.reservations.cancelForClosedListing(tx, id);
       return tx.listing.findUniqueOrThrow({ where: { id }, select: ownedListingSelect });
     });
     return ownListingView(row);

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { PrismaModule } from '../../prisma/prisma.module';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthUsersModule } from '../auth-users/auth-users.module';
+import { ReservationsModule } from '../reservations/reservations.module';
 import { LISTINGS } from './listings.contract';
 import { LISTING_REPOSITORY } from './listing.repository';
 import { ListingsController } from './listings.controller';
@@ -13,7 +14,7 @@ import { ListingsService } from './listings.service';
 import { PrismaListingRepository } from './prisma-listing.repository';
 
 @Module({
-  imports: [PrismaModule, AuthUsersModule],
+  imports: [PrismaModule, AuthUsersModule, ReservationsModule],
   controllers: [ListingsController, ListingManagementController],
   providers: [
     {
