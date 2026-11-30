@@ -116,6 +116,7 @@ test('Listings expose only public fields', async () => {
         'dormitory',
         'id',
         'ownerName',
+        'photoUrl',
         'status',
         'title'
     ];

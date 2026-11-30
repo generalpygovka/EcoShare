@@ -9,6 +9,7 @@ export const mockListings: ListingView[] = [
     dormitory: 'Гуртожиток №1',
     status: 'available',
     ownerName: 'Демо мешканець',
+    photoUrl: null,
   },
   {
     id: 'listing-book',
@@ -18,5 +19,6 @@ export const mockListings: ListingView[] = [
     dormitory: 'Гуртожиток №2',
     status: 'reserved',
     ownerName: 'Демо мешканець',
+    photoUrl: null,
   },
 ];

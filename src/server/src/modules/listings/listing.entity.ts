@@ -18,6 +18,7 @@ export class Listing {
     public readonly category: string,
     public readonly dormitory: string,
     public readonly status: ListingStatus = 'available',
+    public readonly photoId?: string,
   ) {
     this.title = title.trim();
     if (this.title.length < 3 || this.title.length > 80) {

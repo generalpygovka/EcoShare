@@ -296,9 +296,9 @@ export function AuthPanel({
                 <input
                   name="code"
                   inputMode="numeric"
-                  pattern="[0-9]{4,8}"
+                  pattern="[0-9]{4}"
                   minLength={4}
-                  maxLength={8}
+                  maxLength={4}
                   autoComplete="one-time-code"
                   required
                 />

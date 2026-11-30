@@ -1,15 +1,68 @@
-import type { ListingView } from './types';
+import { useEffect, useState } from 'react';
+import { ApiError, getListingPhoto } from './api';
+import type { ListingStatus, ListingView } from './types';
 
-interface ListingFeedProps {
-  items: ListingView[];
-}
-
-const statusLabels: Record<ListingView['status'], string> = {
+export const listingStatusLabels: Record<ListingStatus, string> = {
   available: 'Доступно',
   reserved: 'Заброньовано',
+  closed: 'Закрито',
+  expired: 'Знято автоматично',
+  draft: 'Чернетка',
+  transferred: 'Передано',
+  hidden: 'Приховано',
 };
 
-export function ListingFeed({ items }: ListingFeedProps) {
+export function ListingImage({ photoUrl, title, token, onExit }: {
+  photoUrl: string | null;
+  title: string;
+  token: string;
+  onExit: () => void;
+}) {
+  const [image, setImage] = useState<{ source: string; url: string } | null>(null);
+  const [failedSource, setFailedSource] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!photoUrl) return;
+    const controller = new AbortController();
+    let objectUrl: string | undefined;
+    setFailedSource(null);
+
+    getListingPhoto(photoUrl, token, controller.signal)
+      .then((blob) => {
+        if (controller.signal.aborted) return;
+        objectUrl = URL.createObjectURL(blob);
+        setImage({ source: photoUrl, url: objectUrl });
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        if (error instanceof ApiError && error.status === 401) onExit();
+        else setFailedSource(photoUrl);
+      });
+
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [photoUrl, token, onExit]);
+
+  if (!photoUrl) return <p className="photo-placeholder">Фото немає</p>;
+  if (failedSource === photoUrl) return <p className="photo-placeholder">Фото недоступне</p>;
+  if (image?.source !== photoUrl) return <p className="photo-placeholder">Завантаження фото…</p>;
+  return (
+    <img
+      className="listing-photo"
+      src={image.url}
+      alt={'Фото оголошення «' + title + '»'}
+      onError={() => setFailedSource(photoUrl)}
+    />
+  );
+}
+
+export function ListingFeed({ items, token, onExit }: {
+  items: ListingView[];
+  token: string;
+  onExit: () => void;
+}) {
   if (items.length === 0) {
     return (
       <p role="status">
@@ -28,11 +81,13 @@ export function ListingFeed({ items }: ListingFeedProps) {
             </span>
 
             <span className={`status status-${item.status}`}>
-              {statusLabels[item.status]}
+              {listingStatusLabels[item.status]}
             </span>
           </div>
 
-          <h2>{item.title}</h2>
+          <h3>{item.title}</h3>
+
+          <ListingImage photoUrl={item.photoUrl} title={item.title} token={token} onExit={onExit} />
 
           <p className="dormitory">
             {item.dormitory}
