@@ -1,0 +1,106 @@
+
+> @ecoshare/server@0.1.0 test
+> node --env-file-if-exists=../../.env ../../tests/run-tests.cjs
+
+Prisma schema loaded from prisma\schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to .\node_modules\@prisma\client in 80ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "ecoshare_test", schema "public" at "127.0.0.1:5433"
+
+4 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+Демонстраційні дані записано до PostgreSQL.
+✔ Health endpoint returns OK (593.1943ms)
+✔ Listings API returns visible listings (24.9467ms)
+✔ Search is case insensitive (14.4161ms)
+✔ Listings expose only public fields (9.9409ms)
+✔ Demo user does not expose private data (4.3901ms)
+✔ Repeated search parameter returns 400 (4.0023ms)
+✔ Listings return changes made in PostgreSQL (55.0527ms)
+✔ Listings hide non-public statuses in PostgreSQL (51.3195ms)
+✔ Auth/Users returns only public fields from PostgreSQL (14.0569ms)
+✔ UT-AUTH-01: Registration normalizes email and display name (0.8712ms)
+✔ UT-AUTH-02: Registration rejects unauthorized email domains (0.5724ms)
+✔ UT-AUTH-03: Password minimum length boundary (0.1247ms)
+✔ UT-AUTH-04: Password maximum byte length boundary (0.1133ms)
+✔ UT-AUTH-05: Password validation accounts for UTF-8 bytes (0.1522ms)
+✔ UT-AUTH-06: Registration rejects invalid request bodies (0.1803ms)
+✔ UT-AUTH-07: Registration rejects unauthorized role field (0.1358ms)
+✔ UT-AUTH-08: Login normalizes email without changing password (0.5763ms)
+✔ UT-AUTH-09: Activation accepts four-digit code (0.1946ms)
+✔ UT-AUTH-10: Activation rejects invalid code formats (0.2428ms)
+✔ UT-AUTH-11: Profile accepts boolean notification settings (0.1677ms)
+✔ UT-AUTH-12: Profile rejects empty updates and restricted fields (0.105ms)
+✔ Registration validates input and stores an inactive resident (1382.3216ms)
+✔ Activation, login, editing own profile and logout (1572.607ms)
+✔ Logging out revokes feed access only for the session that ended (553.5894ms)
+✔ Expired or exhausted activation requires a fresh request (1765.218ms)
+✔ Password attempt limit and blocking of an active session (1271.443ms)
+✔ Resident inherits Guest behavior (0.923ms)
+✔ Listing rejects empty title (0.3992ms)
+✔ Service works with repository contract (0.2781ms)
+✔ Service excludes hidden and closed listings (0.6638ms)
+✔ UT-LIST-01: Listing accepts valid data and converts quantity (0.7556ms)
+✔ UT-LIST-02: Listing title minimum length boundary (0.4852ms)
+✔ UT-LIST-03: Listing title maximum length boundary (0.1284ms)
+✔ UT-LIST-04: Listing description length boundaries (0.1483ms)
+✔ UT-LIST-05: Listing quantity accepts valid boundaries (0.1246ms)
+✔ UT-LIST-06: Listing rejects invalid quantity values (0.2227ms)
+✔ UT-LIST-07: Listing rejects restricted input fields (0.1439ms)
+✔ UT-LIST-08: Feed accepts and normalizes valid filters (0.1538ms)
+✔ UT-LIST-09: Feed rejects invalid and non-public statuses (0.2063ms)
+✔ UT-LIST-10: Feed rejects invalid search parameters (0.1996ms)
+✔ Listing creation saves JPEG, PNG and WebP with their detected types (1032.2313ms)
+✔ Listing validation rejects invalid fields and missing, unsupported or oversized photos (117.1683ms)
+✔ Private listing routes and photos require a session; mine only returns the caller’s listings (48.7266ms)
+✔ Only the owner can edit or close a listing, and photo replacement preserves consistent files (152.5458ms)
+✔ Feed filters apply together and search treats percent signs as text (40.8714ms)
+✔ Inactive listings expire on startup and on a later sweep, and only the owner can renew (63.429ms)
+✔ CT-LIST-07: Listing boundaries are validated and rejected edits preserve stored data (48.1063ms)
+✔ CT-LIST-08: Search treats underscores as literal characters (13.5427ms)
+✔ UT-MOD-01: Moderation normalizes comment text (0.5896ms)
+✔ UT-MOD-02: Moderation rejects empty or invalid comments (0.4796ms)
+✔ UT-MOD-03: Moderation comment maximum length boundary (0.115ms)
+✔ UT-MOD-04: Role validation permits required role (0.1642ms)
+✔ UT-MOD-05: Resident cannot access moderation operations (0.1425ms)
+✔ UT-MOD-06: Non-admin roles cannot access admin operations (0.1366ms)
+✔ A complaint needs a session, a valid reason and a comment (1386.6292ms)
+✔ Hiding a listing resolves the complaint once and cancels the reservation (91.5236ms)
+✔ Dismissing a complaint leaves the listing visible (21.309ms)
+✔ A temporary block rejects login and existing sessions until it ends (295.4594ms)
+✔ Only the admin receives aggregate counts without personal data (60.9189ms)
+✔ UT-RES-01: Available listing can be reserved (1.8621ms)
+✔ UT-RES-02: Owner cannot reserve own listing (0.6452ms)
+✔ UT-RES-03: Missing listing returns NotFound (0.2552ms)
+✔ UT-RES-04: Unavailable listing cannot be reserved (0.2678ms)
+✔ UT-RES-05: Expired reservation allows a new booking (0.3954ms)
+✔ UT-RES-06: Either participant can cancel booking (0.5081ms)
+✔ UT-RES-07: Owner can confirm item transfer (0.2956ms)
+✔ UT-RES-08: Borrower cannot confirm item transfer (0.2633ms)
+✔ UT-RES-09: Stranger cannot access another booking (0.3423ms)
+✔ UT-RES-10: Inactive or expired booking rejects operations (0.5802ms)
+✔ UT-RES-11: Expiration sweep releases expired booking (0.5009ms)
+✔ UT-RES-12: Closing listing cancels booking without reopening it (0.1944ms)
+✔ One active reservation wins a concurrent request; either side can cancel (1195.36ms)
+✔ Only the borrower may see contact or send one message; only the owner may transfer (186.273ms)
+✔ An expired reservation closes access and releases the listing (42.397ms)
+✔ Closing a reserved listing cancels the reservation without reopening the listing (39.6669ms)
+✔ CT-RES-05: Missing listings and reservations return 404 (22.6667ms)
+✔ CT-RES-06: Booking history is private and repeated cancellation is rejected (71.3298ms)
+✔ CT-RES-07: Expired reservation permits a new active reservation (72.7015ms)
+ℹ tests 78
+ℹ suites 0
+ℹ pass 78
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15326.2509

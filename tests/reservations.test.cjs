@@ -145,3 +145,191 @@ test('Closing a reserved listing cancels the reservation without reopening the l
     assert.equal((await db.reservation.findUniqueOrThrow({ where: { id: r.id } })).status, 'cancelled');
     assert.equal(await statusOf(id), 'closed');
 });
+
+test('CT-RES-05: Missing listings and reservations return 404', async () => {
+    const missingId = randomUUID();
+
+    await expect(
+        '/listings/' + missingId + '/reserve',
+        b,
+        404,
+        'POST'
+    );
+
+    await expect(
+        path(missingId) + '/cancel',
+        b,
+        404,
+        'POST'
+    );
+
+    await expect(
+        path(missingId) + '/transfer',
+        a,
+        404,
+        'POST'
+    );
+
+    await expect(
+        path(missingId) + '/contact',
+        b,
+        404
+    );
+
+    assert.equal(
+        await db.reservation.count({
+            where: { listingId: missingId },
+        }),
+        0
+    );
+});
+
+test('CT-RES-06: Booking history is private and repeated cancellation is rejected', async () => {
+    const id = await listing();
+    const reservation = await reserve(id, b);
+
+    const ownerHistory = await expect(
+        '/reservations', a, 200
+    );
+
+    const borrowerHistory = await expect(
+        '/reservations', b, 200
+    );
+
+    const strangerHistory = await expect(
+        '/reservations', c, 200
+    );
+
+    assert.equal(
+        ownerHistory.find(
+            row => row.id === reservation.id
+        )?.role,
+        'owner'
+    );
+
+    assert.equal(
+        borrowerHistory.find(
+            row => row.id === reservation.id
+        )?.role,
+        'borrower'
+    );
+
+    assert.ok(
+        !strangerHistory.some(
+            row => row.id === reservation.id
+        )
+    );
+
+    await expect(
+        path(reservation.id) + '/cancel',
+        c,
+        404,
+        'POST'
+    );
+
+    assert.equal(
+        await statusOf(id),
+        'reserved'
+    );
+
+    await expect(
+        path(reservation.id) + '/cancel',
+        b,
+        200,
+        'POST'
+    );
+
+    const cancelled =
+        await db.reservation.findUniqueOrThrow({
+            where: { id: reservation.id },
+        });
+
+    assert.equal(cancelled.status, 'cancelled');
+    assert.ok(cancelled.closedAt);
+
+    await expect(
+        path(reservation.id) + '/cancel',
+        b,
+        409,
+        'POST'
+    );
+
+    await expect(
+        path(reservation.id) + '/transfer',
+        a,
+        409,
+        'POST'
+    );
+
+    const unchanged =
+        await db.reservation.findUniqueOrThrow({
+            where: { id: reservation.id },
+        });
+
+    assert.equal(unchanged.status, 'cancelled');
+
+    assert.equal(
+        unchanged.closedAt.getTime(),
+        cancelled.closedAt.getTime()
+    );
+
+    assert.equal(await statusOf(id), 'available');
+});
+
+test('CT-RES-07: Expired reservation permits a new active reservation', async () => {
+    const id = await listing();
+    const previous = await reserve(id, b);
+
+    await db.reservation.update({
+        where: { id: previous.id },
+        data: {
+            expiresAt: new Date(Date.now() - 1000),
+        },
+    });
+
+    const current = await reserve(id, c);
+
+    assert.notEqual(current.id, previous.id);
+    assert.equal(current.status, 'active');
+
+    const expired =
+        await db.reservation.findUniqueOrThrow({
+            where: { id: previous.id },
+        });
+
+    assert.equal(expired.status, 'expired');
+    assert.ok(expired.closedAt);
+
+    assert.equal(
+        await db.reservation.count({
+            where: {
+                listingId: id,
+                status: 'active',
+            },
+        }),
+        1
+    );
+
+    assert.equal(await statusOf(id), 'reserved');
+
+    await expect(
+        path(previous.id) + '/contact',
+        b,
+        409
+    );
+
+    await expect(
+        path(current.id) + '/contact',
+        c,
+        200
+    );
+
+    await expect(
+        path(current.id) + '/cancel',
+        c,
+        200,
+        'POST'
+    );
+
+    assert.equal(await statusOf(id), 'available');
+});

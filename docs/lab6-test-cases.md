@@ -229,6 +229,41 @@ NestJS, Prisma та окремої PostgreSQL ecoshare_test.
 - [Reservations and Contacts](evidence/lab6/reports/contact-check.txt)
 - [Moderation and Administration](evidence/lab6/reports/moderation-admin-check.txt)
 
+### 4.8. Нові компонентні тести Lab 6
+
+| ID | Сценарій | Очікуваний результат | Фактичний результат | Статус |
+|---|---|---|---|---|
+| CT-RES-05 | Неіснуюче оголошення або бронювання | HTTP 404, нові записи відсутні | Відповідає очікуваному | Passed |
+| CT-RES-06 | Приватність історії та повторне скасування | Сторонній користувач не має доступу, повторне скасування повертає 409 | Відповідає очікуваному | Passed |
+| CT-RES-07 | Нове бронювання після завершення попереднього | Попереднє бронювання expired, лише одне активне бронювання | Відповідає очікуваному | Passed |
+| CT-LIST-07 | Граничні значення та некоректне редагування | Некоректні дані відхилено, записи та фотографії не змінено | Відповідає очікуваному | Passed |
+| CT-LIST-08 | Пошук із символом підкреслення | Символ обробляється як текст, а не SQL wildcard | Відповідає очікуваному | Passed |
+
+Усі п'ять нових компонентних тестів пройдено.
+
+### 4.9. Підсумкові результати Component Testing
+
+| Модуль | Tests | Passed | Failed |
+|---|---:|---:|---:|
+| API | 9 | 9 | 0 |
+| Authentication | 5 | 5 | 0 |
+| Listings Management | 8 | 8 | 0 |
+| Reservations | 7 | 7 | 0 |
+| Moderation | 5 | 5 | 0 |
+| Загалом | 34 | 34 | 0 |
+
+Компонентні тести: 34/34 Passed.
+
+Повний серверний набір: 78/78 Passed.
+
+Додатково успішно виконано чотири скрипти,
+що містять 23 групи інтеграційних перевірок.
+
+Докази:
+
+- [Component Tests](evidence/lab6/reports/component-tests-final.txt)
+- [Final Server Coverage](evidence/lab6/reports/server-coverage-component-final.txt)
+
 ## 5. System Testing
 
 Розділ заповнюється після виконання системних сценаріїв.
