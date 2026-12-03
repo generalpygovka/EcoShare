@@ -121,3 +121,39 @@ EcoShare — вебзастосунок для обміну речами між
 - [Стан контейнерів](evidence/lab6/docker-status.txt)
 - [Початкові юніт-тести](evidence/lab6/reports/baseline-unit-tests.txt)
 - [Початкові серверні тести](evidence/lab6/reports/baseline-server-tests.txt)
+
+## 12. Підсумковий статус виконання
+
+| Етап | Результат |
+|---|---|
+| Підготовка | Completed |
+| Unit Testing | 44/44 Passed |
+| Component Testing | 34/34 Passed |
+| Regression Testing | 78/78 Passed |
+| Code Coverage | Measured |
+| System Testing | Основні сценарії виконано |
+| Performance Testing | Усі пороги виконано |
+| Memory Monitoring | Measured |
+| Reliability Testing | Пробне відновлення та перезапуск успішні |
+| Security Testing | Відкриті ризики залежностей |
+| Requirements Validation | 31 Passed, 1 Partially verified |
+| Test Report | Completed |
+
+Postman та Playwright не використовувалися,
+оскільки компонентні перевірки виконано
+через Node.js Test Runner, а системні
+сценарії перевірено вручну.
+
+GitHub Issues окремо не створювалися.
+Ризики та спостереження внесено до
+lab6-defect-report.md.
+
+Статуси Partially verified, Measured,
+Observation та Open risks використовуються
+для результатів, які не можна коректно
+класифікувати лише як Passed або Failed.
+
+Остаточні результати:
+
+- [Матриця вимог](lab6-requirements-matrix.md)
+- [Підсумковий звіт](lab6-test-report.md)
