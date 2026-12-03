@@ -136,7 +136,7 @@ EcoShare — вебзастосунок для обміну речами між
 | Memory Monitoring | Measured |
 | Reliability Testing | Пробне відновлення та перезапуск успішні |
 | Security Testing | Відкриті ризики залежностей |
-| Requirements Validation | 31 Passed, 1 Partially verified |
+| Requirements Validation | FR: 7 груп Passed, 1 Partial; NFR: 3 Passed, 6 Partial, 3 Not Run |
 | Test Report | Completed |
 
 Postman та Playwright не використовувалися,
@@ -157,3 +157,31 @@ Observation та Open risks використовуються
 
 - [Матриця вимог](lab6-requirements-matrix.md)
 - [Підсумковий звіт](lab6-test-report.md)
+
+## 13. Актуалізація після рев'ю PR №51
+
+Вихідні вимоги зіставлено з результатами
+тестування відповідно до документації Lab 5.
+
+Попередні 32 робочі критерії Lab 6
+збережено окремо від вихідних FR та NFR.
+
+Підсумок 31/32 характеризує лише робочі
+критерії Lab 6, а не вихідну специфікацію.
+
+Неперевірені вимоги та обмеження
+наведено в актуалізованій матриці.
+
+Команду вимірювання покриття виправлено.
+
+Для Git Bash та PowerShell:
+
+    docker compose up -d --wait test-db
+    npm --prefix src/server run test:coverage
+
+Додаткова змінна TEST_COVERAGE не потрібна.
+
+Повторний запуск підтвердив 78/78 тестів
+та незмінні фінальні показники покриття.
+
+[Доказ](evidence/lab6/reports/coverage-command-verification.txt).

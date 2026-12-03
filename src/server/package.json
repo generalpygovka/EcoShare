@@ -21,7 +21,7 @@
     "db:deploy": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate deploy",
     "db:seed": "node --env-file-if-exists=../../.env prisma/seed.cjs",
     "db:check": "node --env-file-if-exists=../../.env prisma/check.cjs",
-    "test:coverage": "node --env-file-if-exists=../../.env ../../tests/run-tests.cjs"
+    "test:coverage": "node --env-file-if-exists=../../.env ../../tests/run-tests.cjs --coverage"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",

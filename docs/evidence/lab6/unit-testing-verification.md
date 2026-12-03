@@ -8,7 +8,7 @@
 перевірити правила валідації вхідних даних,
 граничні значення та контроль прав доступу.
 
-## 2. Реалізовані зміни
+## 2. Реалізовані зміни (перший етап)
 
 Створено три тестові файли:
 
@@ -135,32 +135,9 @@ JavaScript-коду в каталозі src/server/dist.
 розширено tests/run-tests.cjs та додано
 команду test:coverage до package.json.
 
-Команда запуску в Git Bash:
+Команда запуску з кореня репозиторію (Git Bash або PowerShell):
 
-    TEST_COVERAGE=1 npm --prefix src/server run test:coverage
-
-### Результати виконання
-
-- Tests: 61.
-- Passed: 61.
-
-
-
-q
-
-
-z
-cat >> docs/evidence/lab6/unit-testing-verification.md <<'EOF'
-
-## 11. Покриття повного серверного набору
-
-Для вимірювання покриття серверного коду
-розширено tests/run-tests.cjs та додано
-команду test:coverage до package.json.
-
-Команда запуску в Git Bash:
-
-    TEST_COVERAGE=1 npm --prefix src/server run test:coverage
+    npm --prefix src/server run test:coverage
 
 ### Результати виконання
 
@@ -263,7 +240,7 @@ PrismaService та NotificationsService.
 - Переходи між статусами.
 - Формування сповіщень.
 
-## 13. Підсумкові результати автоматизованих тестів
+## 13. Результати після додавання тестів Reservations
 
 | Набір | Tests | Passed | Failed | Duration |
 |---|---:|---:|---:|---:|
@@ -291,7 +268,7 @@ PrismaService та NotificationsService.
 
 Кількість серверних тестів збільшилася на 121.21%.
 
-## 15. Підсумкове покриття коду
+## 15. Покриття після додавання тестів Reservations
 
 | Метрика | Unit Coverage | Server Coverage |
 |---|---:|---:|
@@ -351,3 +328,50 @@ PrismaService та NotificationsService.
 - [Final Unit Tests](reports/unit-tests-final.txt)
 - [Final Unit Coverage](reports/unit-coverage-final.txt)
 - [Final Server Coverage](reports/server-coverage-final.txt)
+
+## 19. Фінальна перевірка команди покриття після рев'ю PR №51
+
+За результатами рев'ю виправлено команду test:coverage.
+
+Прапорець --coverage передається безпосередньо
+до tests/run-tests.cjs, тому вручну встановлювати
+змінну TEST_COVERAGE більше не потрібно.
+
+Команда запуску з кореня репозиторію:
+
+    npm --prefix src/server run test:coverage
+
+Перед запуском необхідно забезпечити доступність
+окремої тестової бази даних:
+
+    docker compose up -d --wait test-db
+
+### Результати повторного запуску
+
+| Метрика | Результат |
+|---|---:|
+| Unit Tests | 44 |
+| Component Tests | 34 |
+| Total Tests | 78 |
+| Passed | 78 |
+| Failed | 0 |
+| Skipped | 0 |
+| Line Coverage | 95.66% |
+| Branch Coverage | 82.32% |
+| Function Coverage | 97.19% |
+| Duration | 17164.3731 ms |
+| Exit code | 0 |
+
+Попередні результати для наборів із 61 та 73 тестів
+збережено як історію розширення тестового покриття.
+
+Фінальним результатом є запуск 78 тестів.
+
+Покриття характеризує завантажені скомпільовані
+серверні файли. Frontend до вимірювання не входить.
+
+Докази:
+
+- [Final Component Tests](reports/component-tests-final.txt)
+- [Final Server Coverage](reports/server-coverage-component-final.txt)
+- [Coverage Command Verification](reports/coverage-command-verification.txt)

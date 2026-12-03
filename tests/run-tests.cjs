@@ -63,7 +63,7 @@ run(['prisma/seed.cjs']);
 
 run([
     '--test',
-    ...(process.env.TEST_COVERAGE === '1'
+    ...((process.argv.includes('--coverage') || process.env.TEST_COVERAGE === '1')
         ? ['--experimental-test-coverage']
         : []),
     '--test-concurrency=1',
