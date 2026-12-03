@@ -10,7 +10,7 @@
     "start": "node --env-file-if-exists=../../.env dist/main.js",
     "dev": "npm run build && npm start",
     "test": "node --env-file-if-exists=../../.env ../../tests/run-tests.cjs",
-    "test:unit": "npm run build && node --test ../../tests/domain.test.cjs",
+    "test:unit": "npm run build && node --test ../../tests/domain.test.cjs ../../tests/auth-validation.test.cjs ../../tests/listing-validation.test.cjs ../../tests/moderation-validation.test.cjs ../../tests/reservation-validation.test.cjs",
     "auth:check": "node --env-file-if-exists=../../.env ../../scripts/check-auth.cjs",
     "notifications:check": "node --env-file-if-exists=../../.env ../../scripts/check-notifications.cjs",
     "contact:check": "node --env-file-if-exists=../../.env ../../scripts/check-reservation-contact.cjs",
@@ -20,7 +20,8 @@
     "db:migrate": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate dev --skip-generate",
     "db:deploy": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate deploy",
     "db:seed": "node --env-file-if-exists=../../.env prisma/seed.cjs",
-    "db:check": "node --env-file-if-exists=../../.env prisma/check.cjs"
+    "db:check": "node --env-file-if-exists=../../.env prisma/check.cjs",
+    "test:coverage": "node --env-file-if-exists=../../.env ../../tests/run-tests.cjs --coverage"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",

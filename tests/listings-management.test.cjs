@@ -297,3 +297,106 @@ test('Inactive listings expire on startup and on a later sweep, and only the own
     assert.ok(fresh.lastActivityAt >= now);
     assert.ok((await search({ search: phrase })).some(({ id }) => id === stale.id));
 });
+
+
+test('CT-LIST-07: Listing boundaries are validated and rejected edits preserve stored data', async () => {
+    const created = await publish({
+        ...fields,
+        title: 'ABC',
+        description: 'A',
+        quantity: '1',
+    });
+
+    assert.equal(created.title, 'ABC');
+    assert.equal(created.quantity, 1);
+
+    const validUpdate = {
+        ...fields,
+        title: 'A'.repeat(80),
+        description: 'B'.repeat(2000),
+        quantity: '2',
+    };
+
+    await edit(created.id, validUpdate);
+
+    const before = await db.listing.findUniqueOrThrow({
+        where: { id: created.id },
+        include: { photos: true },
+    });
+
+    assert.equal(before.title.length, 80);
+    assert.equal(before.description.length, 2000);
+    assert.equal(before.quantity, 2);
+    assert.equal(before.photos.length, 1);
+
+    const filesBefore = (await readdir(uploadDir)).sort();
+
+    const invalidUpdates = [
+        { title: 'AB' },
+        { title: 'A'.repeat(81) },
+        { description: 'B'.repeat(2001) },
+        { quantity: '0' },
+        { quantity: '1.5' },
+    ];
+
+    for (const invalid of invalidUpdates) {
+        await edit(
+            created.id,
+            {
+                ...validUpdate,
+                ...invalid,
+            },
+            undefined,
+            ownerToken,
+            400
+        );
+    }
+
+    const after = await db.listing.findUniqueOrThrow({
+        where: { id: created.id },
+        include: { photos: true },
+    });
+
+    assert.equal(after.title, before.title);
+    assert.equal(after.description, before.description);
+    assert.equal(after.quantity, before.quantity);
+    assert.equal(after.status, before.status);
+
+    assert.equal(
+        after.photos[0].id,
+        before.photos[0].id
+    );
+
+    assert.equal(
+        after.photos[0].filePath,
+        before.photos[0].filePath
+    );
+
+    assert.deepEqual(
+        (await readdir(uploadDir)).sort(),
+        filesBefore
+    );
+});
+
+test('CT-LIST-08: Search treats underscores as literal characters', async () => {
+    const marker = 'QA-' + randomUUID();
+
+    const expected = await fixture({
+        title: marker + '_test',
+        status: 'available',
+    });
+
+    await fixture({
+        title: marker + 'Xtest',
+        status: 'available',
+    });
+
+    const result = await search({
+        search: marker + '_test',
+    });
+
+    assert.deepEqual(
+        result.map(item => item.id),
+        [expected.id]
+    );
+});

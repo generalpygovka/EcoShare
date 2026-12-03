@@ -1,0 +1,36 @@
+✔ UT-AUTH-01: Registration normalizes email and display name (0.8488ms)
+✔ UT-AUTH-02: Registration rejects unauthorized email domains (0.5469ms)
+✔ UT-AUTH-03: Password minimum length boundary (0.1268ms)
+✔ UT-AUTH-04: Password maximum byte length boundary (0.1096ms)
+✔ UT-AUTH-05: Password validation accounts for UTF-8 bytes (0.1494ms)
+✔ UT-AUTH-06: Registration rejects invalid request bodies (0.1707ms)
+✔ UT-AUTH-07: Registration rejects unauthorized role field (0.1262ms)
+✔ UT-AUTH-08: Login normalizes email without changing password (0.7294ms)
+✔ UT-AUTH-09: Activation accepts four-digit code (0.2139ms)
+✔ UT-AUTH-10: Activation rejects invalid code formats (0.2703ms)
+✔ UT-AUTH-11: Profile accepts boolean notification settings (0.1705ms)
+✔ UT-AUTH-12: Profile rejects empty updates and restricted fields (0.1193ms)
+✔ UT-LIST-01: Listing accepts valid data and converts quantity (0.7759ms)
+✔ UT-LIST-02: Listing title minimum length boundary (0.4951ms)
+✔ UT-LIST-03: Listing title maximum length boundary (0.135ms)
+✔ UT-LIST-04: Listing description length boundaries (0.1507ms)
+✔ UT-LIST-05: Listing quantity accepts valid boundaries (0.1328ms)
+✔ UT-LIST-06: Listing rejects invalid quantity values (0.2478ms)
+✔ UT-LIST-07: Listing rejects restricted input fields (0.1376ms)
+✔ UT-LIST-08: Feed accepts and normalizes valid filters (0.1911ms)
+✔ UT-LIST-09: Feed rejects invalid and non-public statuses (0.2449ms)
+✔ UT-LIST-10: Feed rejects invalid search parameters (0.2105ms)
+✔ UT-MOD-01: Moderation normalizes comment text (0.5923ms)
+✔ UT-MOD-02: Moderation rejects empty or invalid comments (0.4724ms)
+✔ UT-MOD-03: Moderation comment maximum length boundary (0.1133ms)
+✔ UT-MOD-04: Role validation permits required role (0.1715ms)
+✔ UT-MOD-05: Resident cannot access moderation operations (0.1489ms)
+✔ UT-MOD-06: Non-admin roles cannot access admin operations (0.1394ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 189.7769

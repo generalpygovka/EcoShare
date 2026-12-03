@@ -1,0 +1,141 @@
+
+> @ecoshare/server@0.1.0 test:coverage
+> node --env-file-if-exists=../../.env ../../tests/run-tests.cjs
+
+Prisma schema loaded from prisma\schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to .\node_modules\@prisma\client in 84ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "ecoshare_test", schema "public" at "127.0.0.1:5433"
+
+4 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+Демонстраційні дані записано до PostgreSQL.
+✔ Health endpoint returns OK (680.4528ms)
+✔ Listings API returns visible listings (22.3759ms)
+✔ Search is case insensitive (13.0792ms)
+✔ Listings expose only public fields (9.8418ms)
+✔ Demo user does not expose private data (4.0325ms)
+✔ Repeated search parameter returns 400 (4.1249ms)
+✔ Listings return changes made in PostgreSQL (50.975ms)
+✔ Listings hide non-public statuses in PostgreSQL (51.3148ms)
+✔ Auth/Users returns only public fields from PostgreSQL (13.851ms)
+✔ UT-AUTH-01: Registration normalizes email and display name (0.9665ms)
+✔ UT-AUTH-02: Registration rejects unauthorized email domains (0.6175ms)
+✔ UT-AUTH-03: Password minimum length boundary (0.1154ms)
+✔ UT-AUTH-04: Password maximum byte length boundary (0.1123ms)
+✔ UT-AUTH-05: Password validation accounts for UTF-8 bytes (0.1175ms)
+✔ UT-AUTH-06: Registration rejects invalid request bodies (0.1577ms)
+✔ UT-AUTH-07: Registration rejects unauthorized role field (0.1197ms)
+✔ UT-AUTH-08: Login normalizes email without changing password (0.7068ms)
+✔ UT-AUTH-09: Activation accepts four-digit code (0.148ms)
+✔ UT-AUTH-10: Activation rejects invalid code formats (0.1976ms)
+✔ UT-AUTH-11: Profile accepts boolean notification settings (0.1818ms)
+✔ UT-AUTH-12: Profile rejects empty updates and restricted fields (0.1103ms)
+✔ Registration validates input and stores an inactive resident (1661.7621ms)
+✔ Activation, login, editing own profile and logout (1798.1812ms)
+✔ Logging out revokes feed access only for the session that ended (637.599ms)
+✔ Expired or exhausted activation requires a fresh request (2063.3205ms)
+✔ Password attempt limit and blocking of an active session (1478.0189ms)
+✔ Resident inherits Guest behavior (0.7741ms)
+✔ Listing rejects empty title (0.4065ms)
+✔ Service works with repository contract (0.3149ms)
+✔ Service excludes hidden and closed listings (0.7688ms)
+✔ UT-LIST-01: Listing accepts valid data and converts quantity (0.8981ms)
+✔ UT-LIST-02: Listing title minimum length boundary (0.5517ms)
+✔ UT-LIST-03: Listing title maximum length boundary (0.1231ms)
+✔ UT-LIST-04: Listing description length boundaries (0.1696ms)
+✔ UT-LIST-05: Listing quantity accepts valid boundaries (0.0897ms)
+✔ UT-LIST-06: Listing rejects invalid quantity values (0.1773ms)
+✔ UT-LIST-07: Listing rejects restricted input fields (0.1481ms)
+✔ UT-LIST-08: Feed accepts and normalizes valid filters (0.1779ms)
+✔ UT-LIST-09: Feed rejects invalid and non-public statuses (0.1715ms)
+✔ UT-LIST-10: Feed rejects invalid search parameters (0.1347ms)
+✔ Listing creation saves JPEG, PNG and WebP with their detected types (1130.8323ms)
+✔ Listing validation rejects invalid fields and missing, unsupported or oversized photos (111.3361ms)
+✔ Private listing routes and photos require a session; mine only returns the caller’s listings (43.4687ms)
+✔ Only the owner can edit or close a listing, and photo replacement preserves consistent files (120.5744ms)
+✔ Feed filters apply together and search treats percent signs as text (35.0697ms)
+✔ Inactive listings expire on startup and on a later sweep, and only the owner can renew (50.6094ms)
+✔ UT-MOD-01: Moderation normalizes comment text (0.724ms)
+✔ UT-MOD-02: Moderation rejects empty or invalid comments (0.5573ms)
+✔ UT-MOD-03: Moderation comment maximum length boundary (0.1096ms)
+✔ UT-MOD-04: Role validation permits required role (0.1623ms)
+✔ UT-MOD-05: Resident cannot access moderation operations (0.1555ms)
+✔ UT-MOD-06: Non-admin roles cannot access admin operations (0.124ms)
+✔ A complaint needs a session, a valid reason and a comment (1599.826ms)
+✔ Hiding a listing resolves the complaint once and cancels the reservation (103.3032ms)
+✔ Dismissing a complaint leaves the listing visible (25.2387ms)
+✔ A temporary block rejects login and existing sessions until it ends (334.605ms)
+✔ Only the admin receives aggregate counts without personal data (74.683ms)
+✔ One active reservation wins a concurrent request; either side can cancel (1395.2371ms)
+✔ Only the borrower may see contact or send one message; only the owner may transfer (137.7399ms)
+✔ An expired reservation closes access and releases the listing (46.8267ms)
+✔ Closing a reserved listing cancels the reservation without reopening the listing (40.3932ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16931.2333
+ℹ start of coverage report
+ℹ -----------------------------------------------------------------------------------------------------
+ℹ file                                 | line % | branch % | funcs % | uncovered lines
+ℹ -----------------------------------------------------------------------------------------------------
+ℹ dist                                 |        |          |         |
+ℹ  app.module.js                       |  96.77 |    33.33 |  100.00 | 5
+ℹ  create-app.js                       | 100.00 |   100.00 |  100.00 |
+ℹ  health.controller.js                |  92.50 |    76.92 |  100.00 | 5 26-27
+ℹ  modules                             |        |          |         |
+ℹ   auth-users                         |        |          |         |
+ℹ    auth-users.controller.js          |  98.55 |    82.35 |  100.00 | 5
+ℹ    auth-users.module.js              |  97.14 |    33.33 |  100.00 | 5
+ℹ    auth-users.service.js             |  97.96 |    71.43 |  100.00 | 5
+ℹ    auth.config.js                    |  88.57 |    50.00 |  100.00 | 15-16 32-33
+ℹ    auth.contract.js                  | 100.00 |   100.00 |  100.00 |
+ℹ    auth.controller.js                |  96.88 |    88.89 |   91.67 | 5 27-28
+ℹ    auth.input.js                     |  97.80 |    92.68 |  100.00 | 18-19
+ℹ    auth.service.js                   |  91.80 |    83.54 |   90.00 | 5 45-54 76-77 221-222 234-238
+ℹ    require-role.js                   | 100.00 |   100.00 |  100.00 |
+ℹ    session.guard.js                  |  97.22 |    70.59 |  100.00 | 5
+ℹ    user.entity.js                    | 100.00 |   100.00 |  100.00 |
+ℹ   listings                           |        |          |         |
+ℹ    listing-expiration.service.js     |  84.75 |    66.67 |   87.50 | 5 39-46
+ℹ    listing-management.controller.js  |  99.17 |    90.48 |  100.00 | 5
+ℹ    listing-management.service.js     |  95.98 |    87.04 |  100.00 | 5 89-91 124-127
+ℹ    listing-photo.storage.js          |  81.11 |    59.09 |   75.00 | 5 50-53 61-64 73-75 79-80 88-90
+ℹ    listing-write.input.js            | 100.00 |    93.75 |  100.00 |
+ℹ    listing.entity.js                 | 100.00 |   100.00 |  100.00 |
+ℹ    listing.repository.js             | 100.00 |   100.00 |  100.00 |
+ℹ    listings.contract.js              | 100.00 |   100.00 |  100.00 |
+ℹ    listings.controller.js            |  97.67 |    85.71 |  100.00 | 5
+ℹ    listings.module.js                |  97.73 |    42.86 |  100.00 | 5
+ℹ    listings.service.js               |  98.11 |    73.68 |  100.00 | 5
+ℹ    prisma-listing.repository.js      | 100.00 |   100.00 |  100.00 |
+ℹ   moderation                         |        |          |         |
+ℹ    moderation-admin.controller.js    |  96.94 |    84.85 |  100.00 | 5 30-31
+ℹ    moderation-input.js               | 100.00 |   100.00 |  100.00 |
+ℹ    moderation.controller.js          |  96.71 |    85.00 |  100.00 | 5 41-42 70-71
+ℹ    moderation.module.js              |  95.83 |    33.33 |  100.00 | 5
+ℹ   notifications                      |        |          |         |
+ℹ    notifications.module.js           |  99.13 |    90.91 |  100.00 | 5
+ℹ   reservations                       |        |          |         |
+ℹ    reservation-contact.controller.js |  92.47 |    73.91 |  100.00 | 5 42-43 47-48 52-53
+ℹ    reservations.module.js            |  98.89 |    88.24 |  100.00 | 5
+ℹ    reservations.service.js           |  95.21 |    87.04 |   96.00 | 5 54-55 118-122
+ℹ  prisma                              |        |          |         |
+ℹ   prisma.module.js                   |  95.00 |    33.33 |  100.00 | 5
+ℹ   prisma.service.js                  |  95.65 |    50.00 |  100.00 | 5
+ℹ -----------------------------------------------------------------------------------------------------
+ℹ all files                            |  95.58 |    81.58 |   97.19 |
+ℹ -----------------------------------------------------------------------------------------------------
+ℹ end of coverage report

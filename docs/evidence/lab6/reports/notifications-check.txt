@@ -1,0 +1,8 @@
+
+> @ecoshare/server@0.1.0 notifications:check
+> node --env-file-if-exists=../../.env ../../scripts/check-notifications.cjs
+
+PASS notification recording: transaction rollback, concurrent deduplication and current user preferences
+PASS private notification lists, safe response fields, newest-first order and public guest rejection
+PASS mark-read ownership, missing/foreign 404 and idempotent read timestamp
+PASS blocked account rejection and access revocation after logout; another user session remains valid

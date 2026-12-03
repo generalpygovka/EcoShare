@@ -1,0 +1,9 @@
+
+> @ecoshare/server@0.1.0 contact:check
+> node --env-file-if-exists=../../.env ../../scripts/check-reservation-contact.cjs
+
+PASS contact privacy: borrower only, guest 401, owner 403, stranger/missing 404, nullable contact and no-store
+PASS one-time message: strict payload, trim, 500-character boundary, concurrent 201/409 and owner notification
+PASS notification opt-out preserves message; notification failure rolls back message and permits retry
+PASS access closes after cancellation, transfer, expiration and listing closure; message/cancel race stays consistent
+PASS blocked and revoked sessions cannot access contact or send messages

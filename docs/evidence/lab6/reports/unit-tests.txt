@@ -1,0 +1,48 @@
+
+> @ecoshare/server@0.1.0 test:unit
+> npm run build && node --test ../../tests/domain.test.cjs ../../tests/auth-validation.test.cjs ../../tests/listing-validation.test.cjs ../../tests/moderation-validation.test.cjs
+
+
+> @ecoshare/server@0.1.0 build
+> tsc -p tsconfig.json
+
+✔ UT-AUTH-01: Registration normalizes email and display name (0.9018ms)
+✔ UT-AUTH-02: Registration rejects unauthorized email domains (0.569ms)
+✔ UT-AUTH-03: Password minimum length boundary (0.1279ms)
+✔ UT-AUTH-04: Password maximum byte length boundary (0.1173ms)
+✔ UT-AUTH-05: Password validation accounts for UTF-8 bytes (0.1502ms)
+✔ UT-AUTH-06: Registration rejects invalid request bodies (0.1901ms)
+✔ UT-AUTH-07: Registration rejects unauthorized role field (0.1422ms)
+✔ UT-AUTH-08: Login normalizes email without changing password (0.6695ms)
+✔ UT-AUTH-09: Activation accepts four-digit code (0.1969ms)
+✔ UT-AUTH-10: Activation rejects invalid code formats (0.265ms)
+✔ UT-AUTH-11: Profile accepts boolean notification settings (0.2234ms)
+✔ UT-AUTH-12: Profile rejects empty updates and restricted fields (0.1128ms)
+✔ Resident inherits Guest behavior (0.6936ms)
+✔ Listing rejects empty title (0.3635ms)
+✔ Service works with repository contract (0.265ms)
+✔ Service excludes hidden and closed listings (0.6538ms)
+✔ UT-LIST-01: Listing accepts valid data and converts quantity (0.8745ms)
+✔ UT-LIST-02: Listing title minimum length boundary (0.4885ms)
+✔ UT-LIST-03: Listing title maximum length boundary (0.1306ms)
+✔ UT-LIST-04: Listing description length boundaries (0.155ms)
+✔ UT-LIST-05: Listing quantity accepts valid boundaries (0.1359ms)
+✔ UT-LIST-06: Listing rejects invalid quantity values (0.2169ms)
+✔ UT-LIST-07: Listing rejects restricted input fields (0.1305ms)
+✔ UT-LIST-08: Feed accepts and normalizes valid filters (0.1458ms)
+✔ UT-LIST-09: Feed rejects invalid and non-public statuses (0.2324ms)
+✔ UT-LIST-10: Feed rejects invalid search parameters (0.2867ms)
+✔ UT-MOD-01: Moderation normalizes comment text (0.6029ms)
+✔ UT-MOD-02: Moderation rejects empty or invalid comments (0.4868ms)
+✔ UT-MOD-03: Moderation comment maximum length boundary (0.1262ms)
+✔ UT-MOD-04: Role validation permits required role (0.2097ms)
+✔ UT-MOD-05: Resident cannot access moderation operations (0.1793ms)
+✔ UT-MOD-06: Non-admin roles cannot access admin operations (0.1821ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.5461

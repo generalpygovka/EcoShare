@@ -1,0 +1,65 @@
+✔ UT-AUTH-01: Registration normalizes email and display name (0.9965ms)
+✔ UT-AUTH-02: Registration rejects unauthorized email domains (0.6361ms)
+✔ UT-AUTH-03: Password minimum length boundary (0.1159ms)
+✔ UT-AUTH-04: Password maximum byte length boundary (0.1149ms)
+✔ UT-AUTH-05: Password validation accounts for UTF-8 bytes (0.1229ms)
+✔ UT-AUTH-06: Registration rejects invalid request bodies (0.1574ms)
+✔ UT-AUTH-07: Registration rejects unauthorized role field (0.1452ms)
+✔ UT-AUTH-08: Login normalizes email without changing password (0.7424ms)
+✔ UT-AUTH-09: Activation accepts four-digit code (0.1519ms)
+✔ UT-AUTH-10: Activation rejects invalid code formats (0.1964ms)
+✔ UT-AUTH-11: Profile accepts boolean notification settings (0.2293ms)
+✔ UT-AUTH-12: Profile rejects empty updates and restricted fields (0.163ms)
+✔ Resident inherits Guest behavior (0.8017ms)
+✔ Listing rejects empty title (0.4223ms)
+✔ Service works with repository contract (0.3011ms)
+✔ Service excludes hidden and closed listings (0.8701ms)
+✔ UT-LIST-01: Listing accepts valid data and converts quantity (0.9371ms)
+✔ UT-LIST-02: Listing title minimum length boundary (0.5785ms)
+✔ UT-LIST-03: Listing title maximum length boundary (0.1225ms)
+✔ UT-LIST-04: Listing description length boundaries (0.164ms)
+✔ UT-LIST-05: Listing quantity accepts valid boundaries (0.0882ms)
+✔ UT-LIST-06: Listing rejects invalid quantity values (0.1731ms)
+✔ UT-LIST-07: Listing rejects restricted input fields (0.2224ms)
+✔ UT-LIST-08: Feed accepts and normalizes valid filters (0.2206ms)
+✔ UT-LIST-09: Feed rejects invalid and non-public statuses (0.2035ms)
+✔ UT-LIST-10: Feed rejects invalid search parameters (0.2037ms)
+✔ UT-MOD-01: Moderation normalizes comment text (1.2961ms)
+✔ UT-MOD-02: Moderation rejects empty or invalid comments (1.1758ms)
+✔ UT-MOD-03: Moderation comment maximum length boundary (0.2389ms)
+✔ UT-MOD-04: Role validation permits required role (0.317ms)
+✔ UT-MOD-05: Resident cannot access moderation operations (0.3211ms)
+✔ UT-MOD-06: Non-admin roles cannot access admin operations (0.2798ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 231.206
+ℹ start of coverage report
+ℹ ------------------------------------------------------------------------------
+ℹ file                        | line % | branch % | funcs % | uncovered lines
+ℹ ------------------------------------------------------------------------------
+ℹ src                         |        |          |         |
+ℹ  server                     |        |          |         |
+ℹ   dist                      |        |          |         |
+ℹ    modules                  |        |          |         |
+ℹ     auth-users              |        |          |         |
+ℹ      auth.contract.js       | 100.00 |   100.00 |  100.00 |
+ℹ      auth.input.js          |  89.01 |    87.50 |   83.33 | 18-19 44-48 63-65
+ℹ      require-role.js        | 100.00 |   100.00 |  100.00 |
+ℹ      user.entity.js         | 100.00 |   100.00 |  100.00 |
+ℹ     listings                |        |          |         |
+ℹ      listing-write.input.js | 100.00 |    93.55 |  100.00 |
+ℹ      listing.entity.js      | 100.00 |   100.00 |  100.00 |
+ℹ      listing.repository.js  | 100.00 |   100.00 |  100.00 |
+ℹ      listings.contract.js   | 100.00 |    66.67 |  100.00 |
+ℹ      listings.service.js    |  98.11 |    73.68 |  100.00 | 5
+ℹ     moderation              |        |          |         |
+ℹ      moderation-input.js    | 100.00 |   100.00 |  100.00 |
+ℹ ------------------------------------------------------------------------------
+ℹ all files                   |  96.32 |    88.79 |   94.74 |
+ℹ ------------------------------------------------------------------------------
+ℹ end of coverage report

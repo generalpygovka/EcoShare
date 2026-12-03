@@ -1,0 +1,20 @@
+✔ UT-RES-01: Available listing can be reserved (3.1213ms)
+✔ UT-RES-02: Owner cannot reserve own listing (0.5442ms)
+✔ UT-RES-03: Missing listing returns NotFound (0.2217ms)
+✔ UT-RES-04: Unavailable listing cannot be reserved (0.2608ms)
+✔ UT-RES-05: Expired reservation allows a new booking (0.3864ms)
+✔ UT-RES-06: Either participant can cancel booking (0.4486ms)
+✔ UT-RES-07: Owner can confirm item transfer (0.2866ms)
+✔ UT-RES-08: Borrower cannot confirm item transfer (0.2327ms)
+✔ UT-RES-09: Stranger cannot access another booking (0.3753ms)
+✔ UT-RES-10: Inactive or expired booking rejects operations (1.3518ms)
+✔ UT-RES-11: Expiration sweep releases expired booking (0.5786ms)
+✔ UT-RES-12: Closing listing cancels booking without reopening it (0.2444ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 302.3508

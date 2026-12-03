@@ -1,0 +1,12 @@
+EcoShare - Laboratory Work 6
+Thu Dec  3 23:20:10     2026
+Node.js:
+v24.22.3
+npm:
+11.19.1
+Git:
+git version 2.56.0.windows.4
+Docker:
+Docker version 29.9.3, build 5457199
+Docker Compose:
+Docker Compose version v5.7.1

@@ -1,0 +1,60 @@
+
+> @ecoshare/server@0.1.0 test:unit
+> npm run build && node --test ../../tests/domain.test.cjs ../../tests/auth-validation.test.cjs ../../tests/listing-validation.test.cjs ../../tests/moderation-validation.test.cjs ../../tests/reservation-validation.test.cjs
+
+
+> @ecoshare/server@0.1.0 build
+> tsc -p tsconfig.json
+
+✔ UT-AUTH-01: Registration normalizes email and display name (1.2284ms)
+✔ UT-AUTH-02: Registration rejects unauthorized email domains (0.9331ms)
+✔ UT-AUTH-03: Password minimum length boundary (0.2358ms)
+✔ UT-AUTH-04: Password maximum byte length boundary (0.1932ms)
+✔ UT-AUTH-05: Password validation accounts for UTF-8 bytes (0.1749ms)
+✔ UT-AUTH-06: Registration rejects invalid request bodies (0.2223ms)
+✔ UT-AUTH-07: Registration rejects unauthorized role field (0.1654ms)
+✔ UT-AUTH-08: Login normalizes email without changing password (0.753ms)
+✔ UT-AUTH-09: Activation accepts four-digit code (0.2545ms)
+✔ UT-AUTH-10: Activation rejects invalid code formats (0.3697ms)
+✔ UT-AUTH-11: Profile accepts boolean notification settings (0.1974ms)
+✔ UT-AUTH-12: Profile rejects empty updates and restricted fields (0.1693ms)
+✔ Resident inherits Guest behavior (0.6828ms)
+✔ Listing rejects empty title (0.3882ms)
+✔ Service works with repository contract (0.2888ms)
+✔ Service excludes hidden and closed listings (0.6766ms)
+✔ UT-LIST-01: Listing accepts valid data and converts quantity (1.1069ms)
+✔ UT-LIST-02: Listing title minimum length boundary (0.5433ms)
+✔ UT-LIST-03: Listing title maximum length boundary (0.1345ms)
+✔ UT-LIST-04: Listing description length boundaries (0.1574ms)
+✔ UT-LIST-05: Listing quantity accepts valid boundaries (0.1464ms)
+✔ UT-LIST-06: Listing rejects invalid quantity values (0.2437ms)
+✔ UT-LIST-07: Listing rejects restricted input fields (0.148ms)
+✔ UT-LIST-08: Feed accepts and normalizes valid filters (0.1656ms)
+✔ UT-LIST-09: Feed rejects invalid and non-public statuses (0.2947ms)
+✔ UT-LIST-10: Feed rejects invalid search parameters (0.3233ms)
+✔ UT-MOD-01: Moderation normalizes comment text (0.6323ms)
+✔ UT-MOD-02: Moderation rejects empty or invalid comments (0.5182ms)
+✔ UT-MOD-03: Moderation comment maximum length boundary (0.1364ms)
+✔ UT-MOD-04: Role validation permits required role (0.2489ms)
+✔ UT-MOD-05: Resident cannot access moderation operations (0.2147ms)
+✔ UT-MOD-06: Non-admin roles cannot access admin operations (0.199ms)
+✔ UT-RES-01: Available listing can be reserved (1.7521ms)
+✔ UT-RES-02: Owner cannot reserve own listing (0.593ms)
+✔ UT-RES-03: Missing listing returns NotFound (0.2699ms)
+✔ UT-RES-04: Unavailable listing cannot be reserved (0.2632ms)
+✔ UT-RES-05: Expired reservation allows a new booking (0.4103ms)
+✔ UT-RES-06: Either participant can cancel booking (0.4941ms)
+✔ UT-RES-07: Owner can confirm item transfer (0.279ms)
+✔ UT-RES-08: Borrower cannot confirm item transfer (0.2284ms)
+✔ UT-RES-09: Stranger cannot access another booking (0.2967ms)
+✔ UT-RES-10: Inactive or expired booking rejects operations (1.0732ms)
+✔ UT-RES-11: Expiration sweep releases expired booking (0.6421ms)
+✔ UT-RES-12: Closing listing cancels booking without reopening it (0.2967ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 368.7881
