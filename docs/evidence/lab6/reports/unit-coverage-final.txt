@@ -1,0 +1,91 @@
+✔ UT-AUTH-01: Registration normalizes email and display name (1.055ms)
+✔ UT-AUTH-02: Registration rejects unauthorized email domains (0.6788ms)
+✔ UT-AUTH-03: Password minimum length boundary (0.1214ms)
+✔ UT-AUTH-04: Password maximum byte length boundary (0.1147ms)
+✔ UT-AUTH-05: Password validation accounts for UTF-8 bytes (0.1261ms)
+✔ UT-AUTH-06: Registration rejects invalid request bodies (0.1608ms)
+✔ UT-AUTH-07: Registration rejects unauthorized role field (0.1468ms)
+✔ UT-AUTH-08: Login normalizes email without changing password (0.7866ms)
+✔ UT-AUTH-09: Activation accepts four-digit code (0.1808ms)
+✔ UT-AUTH-10: Activation rejects invalid code formats (0.3109ms)
+✔ UT-AUTH-11: Profile accepts boolean notification settings (0.2519ms)
+✔ UT-AUTH-12: Profile rejects empty updates and restricted fields (0.13ms)
+✔ Resident inherits Guest behavior (1.6108ms)
+✔ Listing rejects empty title (0.4953ms)
+✔ Service works with repository contract (0.3344ms)
+✔ Service excludes hidden and closed listings (0.8333ms)
+✔ UT-LIST-01: Listing accepts valid data and converts quantity (0.9337ms)
+✔ UT-LIST-02: Listing title minimum length boundary (0.5885ms)
+✔ UT-LIST-03: Listing title maximum length boundary (0.1326ms)
+✔ UT-LIST-04: Listing description length boundaries (0.2007ms)
+✔ UT-LIST-05: Listing quantity accepts valid boundaries (0.1145ms)
+✔ UT-LIST-06: Listing rejects invalid quantity values (0.1889ms)
+✔ UT-LIST-07: Listing rejects restricted input fields (0.1666ms)
+✔ UT-LIST-08: Feed accepts and normalizes valid filters (0.194ms)
+✔ UT-LIST-09: Feed rejects invalid and non-public statuses (0.242ms)
+✔ UT-LIST-10: Feed rejects invalid search parameters (0.2154ms)
+✔ UT-MOD-01: Moderation normalizes comment text (0.83ms)
+✔ UT-MOD-02: Moderation rejects empty or invalid comments (0.5926ms)
+✔ UT-MOD-03: Moderation comment maximum length boundary (0.1147ms)
+✔ UT-MOD-04: Role validation permits required role (0.1711ms)
+✔ UT-MOD-05: Resident cannot access moderation operations (0.1518ms)
+✔ UT-MOD-06: Non-admin roles cannot access admin operations (0.1467ms)
+✔ UT-RES-01: Available listing can be reserved (2.067ms)
+✔ UT-RES-02: Owner cannot reserve own listing (0.6271ms)
+✔ UT-RES-03: Missing listing returns NotFound (0.2013ms)
+✔ UT-RES-04: Unavailable listing cannot be reserved (0.2851ms)
+✔ UT-RES-05: Expired reservation allows a new booking (0.3593ms)
+✔ UT-RES-06: Either participant can cancel booking (0.4716ms)
+✔ UT-RES-07: Owner can confirm item transfer (0.6579ms)
+✔ UT-RES-08: Borrower cannot confirm item transfer (0.4267ms)
+✔ UT-RES-09: Stranger cannot access another booking (0.4469ms)
+✔ UT-RES-10: Inactive or expired booking rejects operations (0.8639ms)
+✔ UT-RES-11: Expiration sweep releases expired booking (0.8191ms)
+✔ UT-RES-12: Closing listing cancels booking without reopening it (0.4024ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 407.7112
+ℹ start of coverage report
+ℹ ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ file                          | line % | branch % | funcs % | uncovered lines
+ℹ ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ src                           |        |          |         |
+ℹ  server                       |        |          |         |
+ℹ   dist                        |        |          |         |
+ℹ    modules                    |        |          |         |
+ℹ     auth-users                |        |          |         |
+ℹ      auth-users.controller.js |  81.16 |    75.00 |   44.44 | 5 25-27 29-30 32-33 35-39
+ℹ      auth-users.module.js     |  97.14 |    33.33 |  100.00 | 5
+ℹ      auth-users.service.js    |  48.98 |    37.50 |   33.33 | 5 18-19 21-23 25-43
+ℹ      auth.config.js           |  31.43 |   100.00 |    0.00 | 12-35
+ℹ      auth.contract.js         | 100.00 |   100.00 |  100.00 |
+ℹ      auth.controller.js       |  84.38 |    75.00 |   33.33 | 5 24-25 27-28 30-31 33-34 36-37 39-40 42-43
+ℹ      auth.input.js            |  89.01 |    87.50 |   83.33 | 18-19 44-48 63-65
+ℹ      auth.service.js          |  18.03 |    37.50 |   11.76 | 5 25-35 38 41-43 45-54 56-79 81-109 111-130 132-179 181-205 207-211 213-223 225-227 229-232 234-238
+ℹ      require-role.js          | 100.00 |   100.00 |  100.00 |
+ℹ      session.guard.js         |  63.89 |    37.50 |   40.00 | 5 18-19 21-30
+ℹ      user.entity.js           | 100.00 |   100.00 |  100.00 |
+ℹ     listings                  |        |          |         |
+ℹ      listing-write.input.js   | 100.00 |    93.55 |  100.00 |
+ℹ      listing.entity.js        | 100.00 |   100.00 |  100.00 |
+ℹ      listing.repository.js    | 100.00 |   100.00 |  100.00 |
+ℹ      listings.contract.js     | 100.00 |    66.67 |  100.00 |
+ℹ      listings.service.js      |  98.11 |    73.68 |  100.00 | 5
+ℹ     moderation                |        |          |         |
+ℹ      moderation-input.js      | 100.00 |   100.00 |  100.00 |
+ℹ     notifications             |        |          |         |
+ℹ      notifications.module.js  |  60.00 |    69.23 |   30.77 | 5 24-25 27-34 36-52 54-65 75-76 78-79 81-82
+ℹ     reservations              |        |          |         |
+ℹ      reservations.service.js  |  88.02 |    90.74 |   86.96 | 5 40-45 116-125 127-129
+ℹ    prisma                     |        |          |         |
+ℹ     prisma.module.js          |  95.00 |    33.33 |  100.00 | 5
+ℹ     prisma.service.js         |  78.26 |    33.33 |   33.33 | 5 14-15 17-18
+ℹ ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ all files                     |  68.52 |    78.00 |   59.23 |
+ℹ ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ end of coverage report

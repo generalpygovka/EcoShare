@@ -63,8 +63,15 @@ run(['prisma/seed.cjs']);
 
 run([
     '--test',
+    ...(process.env.TEST_COVERAGE === '1'
+        ? ['--experimental-test-coverage']
+        : []),
     '--test-concurrency=1',
     path.join(__dirname, 'domain.test.cjs'),
+    path.join(__dirname, 'auth-validation.test.cjs'),
+    path.join(__dirname, 'listing-validation.test.cjs'),
+    path.join(__dirname, 'moderation-validation.test.cjs'),
+    path.join(__dirname, 'reservation-validation.test.cjs'),
     path.join(__dirname, 'api.test.cjs'),
     path.join(__dirname, 'auth.test.cjs'),
     path.join(__dirname, 'listings-management.test.cjs'),

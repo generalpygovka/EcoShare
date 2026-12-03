@@ -47,8 +47,8 @@
 | Domain | 4 | 4 | 0 |
 | API | 9 | 9 | 0 |
 | Authentication | 5 | 5 | 0 |
-| Listings Management | 5 | 5 | 0 |
-| Moderation | 6 | 6 | 0 |
+| Listings Management | 6 | 6 | 0 |
+| Moderation | 5 | 5 | 0 |
 | Reservations | 4 | 4 | 0 |
 | Загалом | 33 | 33 | 0 |
 

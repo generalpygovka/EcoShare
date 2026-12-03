@@ -1,0 +1,13 @@
+
+> @ecoshare/server@0.1.0 auth:check
+> node --env-file-if-exists=../../.env ../../scripts/check-auth.cjs
+
+PASS public buildings endpoint returns the PostgreSQL directory without authentication
+PASS registration rejects external/lookalike domains without creating an account
+PASS activation accepts only a four-digit string; malformed codes do not consume attempts
+PASS registration, normalization, validation, hashing and activation
+PASS login, protected profile, updates and rejection of privilege/ownership changes
+PASS current database session role, ignored JWT role claim, live role changes and exact requireRole checks
+PASS JWT signature/expiry/audience/algorithm, session expiry, account status and logout revocation
+PASS login lockout, activation expiry, resend cooldown and concurrent attempt limits
+PASS protected feed: guest 401, valid session 200, invalid/expired/revoked sessions rejected
